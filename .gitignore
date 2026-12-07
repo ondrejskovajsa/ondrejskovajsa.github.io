@@ -4,3 +4,8 @@ Thumbs.db
 styly/
 obleceni_pro_postavu/
 obleceni_a_vzhled_pro_postavu/
+
+# samostatné aplikace, každá má vlastní repozitář na GitHubu
+projekty/paleta/
+projekty/kostky/
+projekty/orezavac/
