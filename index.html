@@ -63,7 +63,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=18">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
   </script>
@@ -85,7 +85,7 @@
       else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro-on");
     })();
     // Pojistka: když se skript úvodu nenačte nebo spadne, úvod se zavře a ukáže se web
-    window.introFail = () => { document.documentElement.classList.remove("intro-on", "intro-out"); document.getElementById("intro")?.remove(); };
+    window.introFail = () => { document.documentElement.classList.remove("intro-on", "intro-out"); document.getElementById("intro")?.remove(); window.zvuk?.allowMusic?.(); };
     window.addEventListener("error", (e) => { if (/intro\.js/.test(e.filename || "")) window.introFail(); });
     setTimeout(() => { if (!window.introStarted) window.introFail(); }, 7000);
   </script>
@@ -103,6 +103,7 @@
       <span class="intro-br">Web · Desktop · Nástroje</span>
     </div>
     <div class="intro-gate" hidden>
+      <canvas class="gate-bg" aria-hidden="true"></canvas>
       <button class="intro-enter" type="button" aria-label="Vstoupit se zvukem">
         <svg class="enter-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="enter-circle" d="M100 100m-84 0a84 84 0 1 1 168 0a84 84 0 1 1-168 0"/></defs><text><textPath href="#enter-circle" textLength="524" lengthAdjust="spacing">Se zvukem · Nasaď sluchátka · Se zvukem · Nasaď sluchátka ·</textPath></text></svg>
         <span class="enter-core">
@@ -343,10 +344,10 @@
     </div>
   </footer>
 
-  <script src="js/zvuk.js?v=4" defer></script>
-  <script src="js/intro.js?v=6" defer></script>
+  <script src="js/zvuk.js?v=5" defer></script>
+  <script src="js/intro.js?v=8" defer></script>
   <script src="js/main.js?v=6" defer></script>
-  <script src="js/modely.js?v=2" type="module"></script>
+  <script src="js/modely.js?v=3" type="module"></script>
   <script type="module">
   // 3D klávesy mechanické klávesnice. Reagují na myš (najetí, kliknutí) i na skutečné psaní.
   import * as THREE from "three";

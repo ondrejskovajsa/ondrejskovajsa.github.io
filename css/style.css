@@ -66,8 +66,17 @@ body::before {
 .intro-gate {
   position: absolute; inset: 0; z-index: 2;
   display: grid; place-content: center; justify-items: center; gap: 18px;
+  overflow: hidden;
 }
 .intro-gate[hidden] { display: none; }
+/* živé pozadí brány: zvukové vlny a vlnky z tlačítka (js/intro.js) + zrnitost */
+.gate-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+.intro-gate::before {
+  content: ""; position: absolute; inset: -50%; z-index: -1; pointer-events: none; opacity: .22;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .04 0 0 0 0 .04 0 0 0 0 .05 0 0 0 .9 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: gate-grain .5s steps(4) infinite;
+}
+@keyframes gate-grain { 0% { translate: 0 0; } 25% { translate: -3% 2%; } 50% { translate: 2% -3%; } 75% { translate: -2% -1%; } }
 .intro-enter {
   --mx: 0px; --my: 0px; --fx: 50%; --fy: 50%;
   position: relative; display: grid; place-items: center;
@@ -79,17 +88,16 @@ body::before {
 }
 /* obíhající nápis kolem tlačítka */
 .enter-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: enter-spin 16s linear infinite; }
-.enter-ring text { font: 600 12.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; fill: var(--bg); }
+.enter-ring text { font: 700 13px var(--mono); letter-spacing: .1em; text-transform: uppercase; fill: var(--bg); }
 .intro-enter:hover .enter-ring { animation-duration: 7s; }
 /* tmavý kruh uprostřed */
 .enter-core {
   position: relative; display: grid; place-items: center; align-content: center; gap: 10px;
   width: 68%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
-  background: var(--bg); color: var(--accent);
+  background: var(--bg); color: var(--text);
   translate: calc(var(--mx) * .45) calc(var(--my) * .45);
   transition: scale .45s cubic-bezier(.3, 1.6, .5, 1), translate .5s cubic-bezier(.2, .9, .2, 1), color .35s ease;
-  box-shadow: 0 0 0 0 rgba(11, 11, 12, .35);
-  animation: enter-pulse 2.2s cubic-bezier(.2, .7, .2, 1) infinite;
+  box-shadow: 0 22px 60px -14px rgba(11, 11, 12, .7), inset 0 0 0 1px rgba(255, 255, 255, .08);
 }
 .enter-fill {
   position: absolute; left: var(--fx); top: var(--fy); width: 260%; aspect-ratio: 1; border-radius: 50%;
@@ -97,7 +105,7 @@ body::before {
   transition: scale .55s cubic-bezier(.2, .8, .2, 1);
 }
 .enter-label { position: relative; font: 650 clamp(19px, 2.6vmin, 24px)/1 var(--sans); letter-spacing: -.03em; }
-.enter-eq { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+.enter-eq { position: relative; color: var(--accent); display: flex; align-items: flex-end; gap: 3px; height: 18px; }
 .enter-eq i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: bottom; animation: enter-eq 1.1s ease-in-out infinite; }
 .enter-eq i:nth-child(1) { animation-delay: -.2s; }
 .enter-eq i:nth-child(2) { animation-delay: -.65s; }
@@ -112,15 +120,14 @@ body::before {
 .intro-enter:focus-visible .enter-core { outline: 2px solid var(--bg); outline-offset: 6px; }
 @keyframes enter-spin { to { rotate: 360deg; } }
 @keyframes enter-eq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
-@keyframes enter-pulse { 0% { box-shadow: 0 0 0 0 rgba(11, 11, 12, .35); } 70%, 100% { box-shadow: 0 0 0 22px rgba(11, 11, 12, 0); } }
 .intro-mute {
   font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
-  color: var(--bg); opacity: .7; background: none; cursor: pointer;
-  margin-top: clamp(26px, 5vmin, 46px); padding: 13px 22px; border: 1.5px solid currentColor; border-radius: 999px;
-  position: relative; z-index: 1; transition: opacity .2s ease, background .2s ease;
+  color: var(--bg); background: rgba(255, 255, 255, .12); cursor: pointer;
+  margin-top: clamp(26px, 5vmin, 46px); padding: 13px 22px; border: 1.5px solid var(--bg); border-radius: 999px;
+  position: relative; z-index: 1; transition: color .2s ease, background .2s ease;
 }
-.intro-mute:hover, .intro-mute:focus-visible { opacity: 1; background: rgba(11, 11, 12, .1); }
-@media (prefers-reduced-motion: reduce) { .enter-ring, .enter-core, .enter-eq i { animation: none; } .intro-enter, .enter-core { translate: none; } }
+.intro-mute:hover, .intro-mute:focus-visible { background: var(--bg); color: var(--accent); outline: none; }
+@media (prefers-reduced-motion: reduce) { .enter-ring, .enter-core, .enter-eq i, .intro-gate::before { animation: none; } .intro-enter, .enter-core { translate: none; } }
 
 /* Logo a jeho obrysové "ozvěny", které letí za ním */
 .intro-stack { display: grid; place-items: center; }

@@ -1,7 +1,8 @@
 // Zvuky webu. Nic se nestahuje: každý zvuk se skládá přímo v prohlížeči (Web Audio) ze šumu a tónů,
 // takže nejsou potřeba žádné cizí nahrávky ani licence.
 // Prohlížeče pustí zvuk až po první interakci (klik, klávesa, ťuknutí); do té doby se nic nehraje.
-// Použití: zvuk.play("tick"), zvuk.on, zvuk.set(true/false), zvuk.onChange(fn)
+// Použití: zvuk.play("tick"), zvuk.on, zvuk.set(true/false), zvuk.onChange(fn), zvuk.allowMusic()
+// Plus hudba na pozadí (viz „Hudba na pozadí“ níže), řídí ji stejný přepínač zvuku.
 (() => {
   const KEY = "zvuk";
   let on = true;
@@ -49,7 +50,7 @@
   // Odemčení zvuku první interakcí
   const unlock = () => {
     if (!on) return;
-    setup()?.resume?.();
+    setup()?.resume?.().then(() => musicStart()).catch(() => {});
   };
   ["pointerdown", "keydown", "touchend"].forEach((t) => window.addEventListener(t, unlock, { capture: true, passive: true }));
 
@@ -264,6 +265,144 @@
     },
   };
 
+  // ---------- Hudba na pozadí ----------
+  // Vlastní skladba skládaná za běhu: klidný elektronický groove v D dur (stejné ladění jako úvod).
+  // Akordy: Dmaj9 → Bm9 → Gmaj9 → Asus, basa, jemné bicí a melodie z pentatoniky s ozvěnou;
+  // melodie se pokaždé poskládá trochu jinak. Hraje jen se zapnutým zvukem a jen na viditelné kartě.
+  const M = { bus: null, echo: null, timer: 0, step: 0, next: 0, mi: 4, allowed: !document.documentElement.classList.contains("intro-on") };
+  const BPM = 88, S = 60 / BPM / 4; // délka šestnáctinové noty
+  const PROG = [
+    { b: 73.42, c: [185, 220, 277.18, 329.63] },
+    { b: 61.74, c: [185, 220, 277.18, 293.66] },
+    { b: 49.0, c: [185, 220, 246.94, 293.66] },
+    { b: 55.0, c: [164.81, 220, 246.94, 277.18] },
+  ];
+  const MEL = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880];
+
+  function mBus() {
+    if (M.bus) return;
+    M.bus = ctx.createGain();
+    M.bus.gain.value = 0.0001;
+    M.bus.connect(out);
+    const rs = ctx.createGain(); rs.gain.value = 0.35; M.bus.connect(rs).connect(wet);
+    // ozvěna na tečkovanou osminu, každé opakování tmavší
+    const d = ctx.createDelay(1); d.delayTime.value = S * 3;
+    const fb = ctx.createGain(); fb.gain.value = 0.4;
+    const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2000;
+    M.echo = ctx.createGain(); M.echo.gain.value = 0.55;
+    M.echo.connect(d); d.connect(lp).connect(fb).connect(d); lp.connect(M.bus);
+  }
+
+  function mPad(t, freqs, dur) {
+    const fl = ctx.createBiquadFilter();
+    fl.type = "lowpass"; fl.Q.value = 0.5;
+    fl.frequency.setValueAtTime(450, t);
+    fl.frequency.linearRampToValueAtTime(1300, t + dur * 0.5);
+    fl.frequency.linearRampToValueAtTime(550, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.05, t + 1.4);
+    g.gain.setValueAtTime(0.05, t + dur - 0.8);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.8);
+    fl.connect(g).connect(M.bus);
+    freqs.forEach((f, i) => [-7, 7].forEach((dt) => {
+      const o = ctx.createOscillator();
+      o.type = i % 2 ? "triangle" : "sawtooth";
+      o.frequency.value = f; o.detune.value = dt;
+      const og = ctx.createGain(); og.gain.value = 1 / (freqs.length * 2);
+      o.connect(og).connect(fl);
+      o.start(t); o.stop(t + dur + 0.9);
+    }));
+  }
+  function mBass(t, f, dur, v = 1) {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator();
+    o.type = "triangle"; o.frequency.value = f; o2.frequency.value = f;
+    const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 320;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.15 * v, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(fl); o2.connect(fl); fl.connect(g).connect(M.bus);
+    [o, o2].forEach((x) => { x.start(t); x.stop(t + dur + 0.05); });
+  }
+  function mKick(t, v = 1) {
+    const o = ctx.createOscillator();
+    o.frequency.setValueAtTime(115, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+    const g = ctx.createGain();
+    env(g, t, 0.3 * v, 0.003, 0.3);
+    o.connect(g).connect(M.bus);
+    o.start(t); o.stop(t + 0.4);
+  }
+  function mPluck(t, f, v) {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator();
+    o.type = "triangle"; o.frequency.value = f;
+    o2.frequency.value = f * 2; o2.detune.value = 4;
+    const g2 = ctx.createGain(); g2.gain.value = 0.25;
+    const fl = ctx.createBiquadFilter(); fl.type = "lowpass";
+    fl.frequency.setValueAtTime(3200, t);
+    fl.frequency.exponentialRampToValueAtTime(500, t + 0.35);
+    const g = ctx.createGain();
+    env(g, t, 0.05 * v, 0.004, 0.7);
+    o.connect(fl); o2.connect(g2).connect(fl);
+    fl.connect(g).connect(panTo(t, rnd(-0.5, 0.5), 0.8, M.bus));
+    g.connect(M.echo);
+    [o, o2].forEach((x) => { x.start(t); x.stop(t + 0.8); });
+  }
+
+  function mStep(t, s) {
+    const bar = Math.floor(s / 16), pos = s % 16;
+    const ch = PROG[Math.floor(bar / 2) % PROG.length];
+    const start = bar < 4;                    // první 4 takty jen plocha a melodie
+    const drums = !start && (bar % 32) < 28;  // před koncem každé smyčky na chvíli bez bicích
+    if (s % 32 === 0) mPad(t, ch.c, S * 32);
+    if (!start) {
+      if (pos === 0) mBass(t, ch.b, S * 7);
+      if (pos === 10) mBass(t, ch.b, S * 3, 0.8);
+      if (pos === 14 && Math.random() < 0.5) mBass(t, ch.b * 2, S * 2, 0.6);
+    }
+    if (drums) {
+      if (pos === 0) mKick(t);
+      if (pos === 10) mKick(t, 0.75);
+      if (pos === 4 || pos === 12) {
+        noise(t, { dur: 0.11, f: 1900, q: 0.8, peak: 0.07, dest: M.bus });
+        tone(t, { f: 210, f2: 150, dur: 0.07, type: "triangle", peak: 0.05, dest: M.bus });
+      }
+      if (pos % 2 === 0) noise(t, { dur: 0.03, type: "highpass", f: 7500, q: 0.7, peak: pos % 4 ? 0.025 : 0.04, dest: M.bus, pan: 0.25 });
+      else if (Math.random() < 0.25) noise(t, { dur: 0.02, type: "highpass", f: 8500, q: 0.7, peak: 0.015, dest: M.bus, pan: 0.25 });
+    }
+    if (pos % 2 === 0 && Math.random() < (start ? 0.18 : 0.3)) {
+      M.mi = Math.max(0, Math.min(MEL.length - 1, M.mi + [-2, -1, 1, 2][(Math.random() * 4) | 0]));
+      mPluck(t, MEL[M.mi], rnd(0.6, 1));
+    }
+  }
+  function mTick() {
+    if (!ctx || ctx.state !== "running") return;
+    const now = ctx.currentTime;
+    if (M.next < now) M.next = now + 0.05;
+    while (M.next < now + 0.25) {
+      const swing = M.step % 2 ? S * 0.14 : 0;
+      try { mStep(M.next + swing, M.step); } catch (e) { console.warn("hudba", e); }
+      M.step++;
+      M.next += S;
+    }
+  }
+  function musicStart() {
+    if (!M.allowed || !on || !ctx || ctx.state !== "running" || M.timer || document.hidden) return;
+    mBus();
+    M.bus.gain.cancelScheduledValues(ctx.currentTime);
+    M.bus.gain.setTargetAtTime(0.55, ctx.currentTime, 1.2);
+    M.timer = setInterval(mTick, 50);
+    mTick();
+  }
+  function musicStop() {
+    if (!M.timer) return;
+    clearInterval(M.timer);
+    M.timer = 0;
+    M.bus?.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.25);
+  }
+  document.addEventListener("visibilitychange", () => (document.hidden ? musicStop() : musicStart()));
+
   function play(name, opts) {
     if (!ready()) return;
     const fn = SOUNDS[name];
@@ -281,8 +420,8 @@
     on = !!v;
     if (remember) try { localStorage.setItem(KEY, on ? "on" : "off"); } catch {}
     let p = Promise.resolve();
-    if (on) { p = (setup()?.resume?.() ?? Promise.resolve()).then(() => { if (!quiet) play("soundOn"); }).catch(() => {}); }
-    else if (ctx) ctx.suspend();
+    if (on) { p = (setup()?.resume?.() ?? Promise.resolve()).then(() => { if (!quiet) play("soundOn"); musicStart(); }).catch(() => {}); }
+    else { musicStop(); if (ctx) setTimeout(() => { if (!on) ctx.suspend(); }, 400); }
     listeners.forEach((fn) => fn(on));
     return p;
   }
@@ -300,5 +439,7 @@
       return ctx.state === "running";
     },
     onChange(fn) { listeners.add(fn); },
+    // hudba se pustí až po úvodu (intro.js to zavolá na konci)
+    allowMusic() { M.allowed = true; musicStart(); },
   };
 })();

@@ -63,10 +63,77 @@
     if (finished) return;
     finished = true;
     root.classList.remove("intro-on", "intro-out");
+    snd?.allowMusic?.();
     intro.remove();
     window.removeEventListener("keydown", onKey);
   };
   const safety = () => setTimeout(finish, 8000); // pojistka, kdyby se cokoli zaseklo
+
+  // Živé pozadí brány: vodorovné zvukové vlny, které se u kurzoru rozkmitají, a vlnky šířící se od tlačítka.
+  // Vrací ovladač: hot(x) = cílová „energie“ (najetí na tlačítko, volba se zvukem).
+  const gateWaves = (cv, btn) => {
+    const c = cv.getContext("2d");
+    const ink = "11,11,12";
+    let w = 0, h = 0;
+    const resize = () => {
+      w = window.innerWidth; h = window.innerHeight;
+      cv.width = w * dpr; cv.height = h * dpr;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    let px = -1e4, py = -1e4, near = 0, energy = 0, target = 0;
+    const move = (e) => { px = e.clientX; py = e.clientY; near = 1; };
+    gate.addEventListener("pointermove", move);
+    const t0 = performance.now();
+    const frame = (now) => {
+      if (!gate.isConnected || finished) { window.removeEventListener("resize", resize); return; }
+      const t = (now - t0) / 1000;
+      energy += (target - energy) * .06;
+      near *= .985;
+      c.clearRect(0, 0, w, h);
+      const r = btn.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width * .34;
+
+      // vlnky od tlačítka (jako zvuk z reproduktoru), při najetí hustší
+      const period = 1.9 - energy * .7;
+      for (let k = 0; k < 4; k++) {
+        const p = ((t / period) + k / 4) % 1;
+        const rr = R * (1.05 + p * (3.2 + energy));
+        c.beginPath();
+        c.arc(cx, cy, rr, 0, Math.PI * 2);
+        c.strokeStyle = `rgba(${ink},${(.28 + energy * .12) * (1 - p) * (1 - p)})`;
+        c.lineWidth = 1.5;
+        c.stroke();
+      }
+
+      // vodorovné vlny přes celou šířku; nejvyšší kolem středu, u kurzoru se rozkmitají
+      const L = 9, gap = Math.min(h * .045, 30), step = 5;
+      const env = w * .3, rad = 180;
+      for (let i = 0; i < L; i++) {
+        const y0 = cy + (i - (L - 1) / 2) * gap;
+        const mid = 1 - Math.abs(i - (L - 1) / 2) / ((L - 1) / 2 + 1);
+        c.beginPath();
+        for (let x = -step; x <= w + step; x += step) {
+          const dx = (x - cx) / env;
+          let a = (6 + 18 * Math.exp(-dx * dx)) * (.45 + mid * .8) * (1 + energy * 1.3);
+          const ddx = x - px, ddy = y0 - py;
+          const bump = near * Math.exp(-(ddx * ddx + ddy * ddy) / (rad * rad));
+          a += bump * 26;
+          const y = y0
+            + a * Math.sin(x * .012 + t * (1.6 + i * .13) + i * .8) * Math.sin(x * .0041 - t * .7 + i)
+            + bump * 9 * Math.sin(x * .09 - t * 14);
+          x < 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+        }
+        c.strokeStyle = `rgba(${ink},${.1 + mid * .16 + energy * .06})`;
+        c.lineWidth = 1.25;
+        c.stroke();
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    return { hot: (v) => { target = v; } };
+  };
 
   const askGate = () => new Promise((resolve) => {
     gating = true;
@@ -76,6 +143,9 @@
     btn.focus({ preventScroll: true, focusVisible: false });
     // magnetické tlačítko: táhne se ke kurzoru, světlá výplň vyjede z místa, kde kurzor vjel do kruhu
     const core = btn.querySelector(".enter-core");
+    const waves = gateWaves(gate.querySelector(".gate-bg"), btn);
+    btn.addEventListener("pointerenter", () => waves.hot(1));
+    btn.addEventListener("pointerleave", () => waves.hot(0));
     const magnet = (e) => {
       if (!gating || e.pointerType === "touch") return;
       // nad „bez zvuku“ se tlačítko nepřitahuje, jinak by na něj vjelo
@@ -98,6 +168,7 @@
       if (!gating) return;
       gating = false;
       gateDone = performance.now();
+      waves.hot(withSound ? 2.5 : -.6);
       // se zvukem: počkáme, až prohlížeč zvuk opravdu pustí, a zahrajeme úvodní akord
       const ready = withSound
         ? snd.set(true, true, true).then(() => play("enter"))

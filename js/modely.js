@@ -261,6 +261,7 @@ function prevod() {
 
 function paleta() {
   const root = new THREE.Group();
+  const TOP = 0.12; // horní plocha palety
   const s = new THREE.Shape();
   s.moveTo(0, -0.95);
   s.bezierCurveTo(0.95, -1.0, 1.35, -0.35, 1.25, 0.25);
@@ -272,52 +273,161 @@ function paleta() {
   const hole = new THREE.Path();
   hole.absellipse(-0.72, 0.08, 0.16, 0.13, 0, Math.PI * 2);
   s.holes.push(hole);
+
+  // dřevo: teplý podklad a jemná vlnitá léta
+  const wood = canvasTex(512, 512, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, h);
+    gr.addColorStop(0, "#d9a466"); gr.addColorStop(1, "#c18248");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 70; i++) {
+      const y0 = Math.random() * h, amp = 4 + Math.random() * 10, f = 0.006 + Math.random() * 0.01, ph = Math.random() * 6;
+      g.strokeStyle = `rgba(${Math.random() < 0.5 ? "120,70,30" : "245,205,150"},${0.08 + Math.random() * 0.14})`;
+      g.lineWidth = 0.6 + Math.random() * 2.2;
+      g.beginPath();
+      for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 + Math.sin(x * f + ph) * amp + Math.sin(x * f * 3.1) * amp * 0.25);
+      g.stroke();
+    }
+  });
+  wood.wrapS = wood.wrapT = THREE.RepeatWrapping;
+  wood.repeat.set(0.38, 0.38);
   const board = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(s, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.04, bevelSegments: 3, curveSegments: 24 }),
-    mat("#c99662", { roughness: 0.7, clearcoat: 0.3 })
+    new THREE.ExtrudeGeometry(s, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.045, bevelSegments: 5, curveSegments: 40 }),
+    mat("#ffffff", { map: wood, roughness: 0.55, clearcoat: 0.4, clearcoatRoughness: 0.4, envMapIntensity: 0.55 })
   );
   board.rotation.x = -Math.PI / 2;
   root.add(board);
 
-  const colors = ["#ff6a3d", "#facc15", "#5eeaa0", "#38bdf8", "#a78bfa"];
-  const spots = [[-0.55, -0.55], [0.05, -0.68], [0.6, -0.45], [0.9, 0.12], [0.35, 0.45]];
+  // míchací plocha: tahy štětcem se kreslí do průhledné textury a pomalu blednou
+  const MW = 0.95, MD = 0.62, MC = new THREE.Vector2(-0.16, 0.3);
+  const mixCanvas = document.createElement("canvas");
+  mixCanvas.width = 256; mixCanvas.height = 168;
+  const mg = mixCanvas.getContext("2d");
+  const mixTex = new THREE.CanvasTexture(mixCanvas);
+  mixTex.colorSpace = THREE.SRGBColorSpace;
+  const mix = new THREE.Mesh(
+    new THREE.PlaneGeometry(MW, MD),
+    new THREE.MeshPhysicalMaterial({ map: mixTex, transparent: true, roughness: 0.35, clearcoat: 0.5, clearcoatRoughness: 0.2, envMapIntensity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
+  );
+  mix.rotation.x = -Math.PI / 2;
+  mix.position.set(MC.x, TOP + 0.002, MC.y);
+  root.add(mix);
+
+  // kapky barvy: měkká hromádka se špičkou, trochu nepravidelná
+  const colors = ["#e3330c", "#f09a00", "#00a067", "#0878d0", "#6a32d8"];
+  const spots = [[-0.55, -0.55], [0.05, -0.7], [0.62, -0.47], [0.92, 0.08], [0.62, 0.5]];
+  const prof = [];
+  for (let i = 0; i <= 16; i++) {
+    const u = i / 16; // 0 = špička, 1 = okraj
+    prof.push(new THREE.Vector2(0.21 * Math.sin(u * Math.PI / 2) ** 0.8, 0.15 * (1 - u ** 1.6) + 0.035 * Math.max(0, 1 - u * 5) ** 2));
+  }
+  prof.reverse();
   const blobs = colors.map((c, i) => {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), mat(c, { roughness: 0.25, clearcoat: 0.8, clearcoatRoughness: 0.15 }));
-    b.position.set(spots[i][0], 0.14, spots[i][1]);
-    b.scale.set(1, 0.42, 1);
+    const geo = new THREE.LatheGeometry(prof, 40);
+    const p = geo.attributes.position;
+    for (let k = 0; k < p.count; k++) {
+      const x = p.getX(k), z = p.getZ(k), y = p.getY(k), a = Math.atan2(z, x);
+      const r = 1 + 0.09 * Math.sin(3 * a + i * 1.7) + 0.05 * Math.sin(5 * a + i);
+      // špička se trochu stáčí na stranu
+      const tw = (y / 0.18) ** 2 * 0.04;
+      p.setXYZ(k, x * r + Math.cos(i) * tw, y, z * r + Math.sin(i) * tw);
+    }
+    geo.computeVertexNormals();
+    const b = new THREE.Mesh(geo, mat(c, { roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.1, envMapIntensity: 0.25, specularIntensity: 0.5 }));
+    b.position.set(spots[i][0], TOP - 0.005, spots[i][1]);
+    b.rotation.y = i * 1.3;
     root.add(b);
     return b;
   });
 
-  // štětec
+  // štětec: špička je v počátku skupiny, rukojeť míří nahoru
   const brush = new THREE.Group();
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 1.5, 16), mat("#1f1f24", { clearcoat: 0.8 }));
-  const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.2, 16), mat("#c9c9d1", { metalness: 0.9, roughness: 0.25 }));
-  ferrule.position.y = -0.85;
-  const tipMat = mat("#38bdf8", { roughness: 0.4 });
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.26, 16), tipMat);
-  tip.rotation.x = Math.PI;
-  tip.position.y = -1.08;
-  brush.add(handle, ferrule, tip);
+  const lathe = (pts, m, seg = 28) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg), m);
+  const bristles = new THREE.Group();
+  const hair = lathe([[0, 0], [0.03, 0.012], [0.058, 0.06], [0.068, 0.15], [0.062, 0.27], [0.06, 0.3]], mat("#efe0c2", { roughness: 0.8, clearcoat: 0 }));
+  const tipMat = mat(colors[0], { roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.1, envMapIntensity: 0.25, specularIntensity: 0.5 });
+  const wet = lathe([[0, -0.004], [0.034, 0.01], [0.062, 0.06], [0.071, 0.13], [0.069, 0.14]], tipMat);
+  bristles.add(hair, wet);
+  const ferrule = lathe([[0.066, 0.28], [0.074, 0.3], [0.074, 0.46], [0.07, 0.5], [0.062, 0.53]], mat("#d8c690", { metalness: 1, roughness: 0.22 }));
+  const handle = lathe([[0.06, 0.52], [0.068, 0.62], [0.056, 1.05], [0.04, 1.42], [0.034, 1.48], [0, 1.5]], mat("#17171b", { roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 }));
+  const band = lathe([[0.042, 1.3], [0.044, 1.36], [0.04, 1.42]], tipMat);
+  brush.add(bristles, ferrule, handle, band);
+  brush.scale.setScalar(0.9);
   root.add(brush);
   root.add(softShadow(3.4, -0.06));
   root.rotation.y = 0.3;
 
+  // dráha štětce: z místa tahu ke kapce, namočit, zpátky a táhnout po míchací ploše
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const stroke = (u, n) => {
+    const off = ((n * 0.37) % 1 - 0.5) * 0.32;
+    return v3(MC.x - 0.32 + 0.64 * u, TOP + 0.01, MC.y + off + 0.09 * Math.sin(u * Math.PI * 1.6 + n * 2.1));
+  };
+  const above = (i) => v3(spots[i][0], TOP + 0.55, spots[i][1]);
+  const dip = (i) => v3(spots[i][0], TOP + 0.07, spots[i][1]);
+  const sstep = (a, b, t) => ease(clamp01((t - a) / (b - a)));
+  const tip = new THREE.Vector3(), prev = new THREE.Vector3(), last = { x: null, y: null };
   const col = new THREE.Color();
+  let cyc = 0, contact = 0, fadeT = 0;
+
+  const stamp = (x, z, c) => {
+    const cx = ((x - MC.x) / MW + 0.5) * mixCanvas.width, cy = ((z - MC.y) / MD + 0.5) * mixCanvas.height;
+    const from = last.x == null ? { x: cx, y: cy } : last;
+    const d = Math.hypot(cx - from.x, cy - from.y), n = Math.max(1, Math.ceil(d / 2));
+    mg.fillStyle = c;
+    for (let k = 1; k <= n; k++) {
+      const px = from.x + (cx - from.x) * k / n, py = from.y + (cy - from.y) * k / n;
+      mg.beginPath(); mg.ellipse(px, py, 13, 10, 0, 0, Math.PI * 2); mg.fill();
+    }
+    last.x = cx; last.y = cy;
+  };
+
   return {
     root, cam: [0, 3.9, 4.3],
     update(t, dt, act) {
-      blobs.forEach((b, i) => {
-        const hop = Math.max(0, Math.sin(t * 6 - i * 0.9)) * act;
-        b.position.y = 0.14 + hop * 0.28;
-        b.scale.set(1 - hop * 0.15, 0.42 + hop * 0.3, 1 - hop * 0.15);
+      cyc += dt * (0.32 + act * 0.5);
+      const n = Math.floor(cyc), p = cyc - n, i = n % colors.length;
+      const from = stroke(1, n - 1);
+      let painting = false;
+      if (p < 0.25) {
+        const k = sstep(0, 0.25, p);
+        tip.lerpVectors(from, above(i), k);
+        tip.y += Math.sin(k * Math.PI) * 0.25;
+      } else if (p < 0.38) tip.lerpVectors(above(i), dip(i), sstep(0.25, 0.38, p));
+      else if (p < 0.5) tip.lerpVectors(dip(i), above(i), sstep(0.38, 0.5, p));
+      else if (p < 0.64) {
+        const k = sstep(0.5, 0.64, p);
+        tip.lerpVectors(above(i), stroke(0, n), k);
+      } else {
+        const u = sstep(0.64, 0.97, p);
+        tip.copy(stroke(u, n));
+        painting = p < 0.97;
+      }
+      // namočení: kapka se zmáčkne, štětec nabere barvu
+      blobs.forEach((b, j) => {
+        const press = j === i ? clamp01((TOP + 0.22 - tip.y) / 0.15) * clamp01(1 - Math.hypot(tip.x - spots[j][0], tip.z - spots[j][1]) / 0.2) : 0;
+        b.scale.set(1 + press * 0.12, 1 - press * 0.3 + Math.sin(t * 2 + j) * 0.015, 1 + press * 0.12);
+        if (press > 0.5) tipMat.color.lerp(col.set(colors[j]), Math.min(1, dt * 10));
       });
-      // štětec krouží nad paletou a postupně nabírá barvy
-      const a = t * (0.5 + act * 1.2);
-      brush.position.set(Math.cos(a) * 0.5 + 0.1, 1.22 + Math.sin(t * 2) * 0.05, Math.sin(a) * 0.4 - 0.1);
-      brush.rotation.set(0.5 * Math.sin(a), 0, 0.5 + 0.2 * Math.cos(a));
-      const idx = Math.floor(((a / (Math.PI * 2)) % 1 + 1) % 1 * colors.length);
-      tipMat.color.lerp(col.set(colors[idx]), Math.min(1, dt * 4));
+      contact = damp(contact, painting ? 1 : 0, 14, dt);
+      bristles.scale.set(1 + contact * 0.3, 1 - contact * 0.2, 1 + contact * 0.3);
+      // nakloněný štětec, při tahu se víc položí proti směru pohybu
+      const vx = dt > 0 ? (tip.x - prev.x) / dt : 0;
+      prev.copy(tip);
+      brush.position.copy(tip);
+      brush.rotation.set(-0.25, 0, 0.42 - contact * THREE.MathUtils.clamp(vx * 0.12, -0.25, 0.25));
+      // míchací plocha: kreslení a pomalé blednutí
+      // (po malých krocích by se 8bitová průhlednost zaokrouhlila na nulu, proto jednou za čas)
+      fadeT += dt;
+      if (fadeT > 0.25) {
+        fadeT = 0;
+        mg.globalCompositeOperation = "destination-out";
+        mg.fillStyle = "rgba(0,0,0,.04)";
+        mg.fillRect(0, 0, mixCanvas.width, mixCanvas.height);
+        mg.globalCompositeOperation = "source-over";
+      }
+      if (painting) stamp(tip.x, tip.z, "#" + tipMat.color.getHexString(THREE.SRGBColorSpace));
+      else last.x = null;
+      mixTex.needsUpdate = true;
       root.rotation.y = 0.3 + Math.sin(t * 0.4) * 0.15;
     },
   };
