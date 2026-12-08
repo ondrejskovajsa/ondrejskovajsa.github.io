@@ -1,5 +1,7 @@
-// Okraje obrazovky: obsah, který dojede k hornímu okraji, rozmazaně odjede doprava;
-// obsah, který vjíždí zespodu, přijede rozmazaně zprava a zaostří se.
+// Okraje obrazovky jako zakřivený válec (6g-studio.com): u horního a dolního okraje
+// se obsah rozjíždí od středu – co je vlevo, jede doleva, co je vpravo, doprava,
+// tím víc, čím dál od středu leží. Zespodu tak přijíždí zvenku ke středu,
+// nahoře odjíždí od středu ven.
 // Rozmazání je jen vodorovné (jako při rychlém pohybu) s lehkým barevným rozdvojením.
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -40,7 +42,6 @@
     if (reduce.matches) { els.forEach(clear); return; }
     const vh = innerHeight, vw = innerWidth, top = header();
     const band = Math.max(100, vh * 0.17);
-    const dist = Math.min(vw * 0.45, 560);
     // poloha se měří bez vlastního posunu
     for (const el of els) if (el._smear) el.style.translate = "";
     const rects = els.map((el) => el.getBoundingClientRect());
@@ -54,7 +55,9 @@
       let s = Math.min(1, Math.max(0, 1 - d / band));
       if (s <= 0.001) { clear(el); return; }
       s = s * s * (3 - 2 * s);
-      el.style.translate = `${(s * dist).toFixed(1)}px 0`;
+      // posun úměrný vzdálenosti od středu obrazovky (vlevo doleva, vpravo doprava)
+      const off = (r.left + r.width / 2 - vw / 2) / (vw / 2);
+      el.style.translate = `${(off * s * vw * 0.42).toFixed(1)}px 0`;
       const k = Math.round(s * LEVELS);
       el.style.filter = k ? `url(#pohyb-${k})` : "";
       // prvek, který ještě čeká na animaci objevení, nechá průhlednost na ní
