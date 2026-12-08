@@ -70,7 +70,26 @@
     gating = true;
     gate.hidden = false;
     gate.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: "cubic-bezier(.2,.7,.2,1)" });
-    intro.querySelector(".intro-enter").focus({ preventScroll: true });
+    const btn = intro.querySelector(".intro-enter");
+    btn.focus({ preventScroll: true, focusVisible: false });
+    // magnetické tlačítko: táhne se ke kurzoru, světlá výplň vyjede z místa, kde kurzor vjel do kruhu
+    const core = btn.querySelector(".enter-core");
+    const magnet = (e) => {
+      if (!gating || e.pointerType === "touch") return;
+      const r = btn.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const k = Math.max(0, 1 - Math.hypot(dx, dy) / (r.width * 1.6));
+      btn.style.setProperty("--mx", `${(dx * .22 * k).toFixed(1)}px`);
+      btn.style.setProperty("--my", `${(dy * .22 * k).toFixed(1)}px`);
+    };
+    const enterFill = (e) => {
+      const r = core.getBoundingClientRect();
+      btn.style.setProperty("--fx", `${((e.clientX - r.left) / r.width * 100).toFixed(1)}%`);
+      btn.style.setProperty("--fy", `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
+    };
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) gate.addEventListener("pointermove", magnet);
+    core.addEventListener("pointerenter", enterFill);
+    gate.addEventListener("pointerleave", () => { btn.style.setProperty("--mx", "0px"); btn.style.setProperty("--my", "0px"); });
     choose = (withSound) => {
       if (!gating) return;
       gating = false;

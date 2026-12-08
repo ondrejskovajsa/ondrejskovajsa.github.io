@@ -62,7 +62,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
   </script>
@@ -88,9 +88,13 @@
       <span class="intro-br">Web · Desktop · Nástroje</span>
     </div>
     <div class="intro-gate" hidden>
-      <button class="intro-enter" type="button">
-        Vstoupit
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>
+      <button class="intro-enter" type="button" aria-label="Vstoupit se zvukem">
+        <svg class="enter-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="enter-circle" d="M100 100m-84 0a84 84 0 1 1 168 0a84 84 0 1 1-168 0"/></defs><text><textPath href="#enter-circle" textLength="524" lengthAdjust="spacing">Se zvukem · Nasaď sluchátka · Se zvukem · Nasaď sluchátka ·</textPath></text></svg>
+        <span class="enter-core">
+          <span class="enter-fill" aria-hidden="true"></span>
+          <span class="enter-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="enter-label">Vstoupit</span>
+        </span>
       </button>
       <button class="intro-mute" type="button">bez zvuku</button>
       <span class="intro-bar"><i></i></span>
@@ -297,7 +301,7 @@
   </footer>
 
   <script src="js/zvuk.js?v=4" defer></script>
-  <script src="js/intro.js?v=4" defer></script>
+  <script src="js/intro.js?v=5" defer></script>
   <script src="js/main.js?v=4" defer></script>
   <script src="js/okraje.js?v=1" defer></script>
   <script type="module">
