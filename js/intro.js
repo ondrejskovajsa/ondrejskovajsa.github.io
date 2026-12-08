@@ -11,6 +11,8 @@
   const root = document.documentElement;
   const intro = document.getElementById("intro");
   if (!intro || !root.classList.contains("intro-on")) { intro?.remove(); return; }
+  window.introStarted = true;
+  try {
 
   const mark = intro.querySelector(".intro-mark");
   const echoes = intro.querySelectorAll(".intro-echo");
@@ -215,4 +217,8 @@
       return Promise.all([land(), wait(150).then(dissolve)]);
     })
     .then(finish, finish);
+  } catch (err) {
+    console.error(err);
+    window.introFail?.();
+  }
 })();
