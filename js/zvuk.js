@@ -172,9 +172,10 @@
     try { fn(now + 0.005, opts); } catch {}
   }
 
-  function set(v) {
+  // remember = false: jen pro tuto návštěvu (např. „bez zvuku“ v úvodu), uložená volba se nemění
+  function set(v, remember = true) {
     on = !!v;
-    try { localStorage.setItem(KEY, on ? "on" : "off"); } catch {}
+    if (remember) try { localStorage.setItem(KEY, on ? "on" : "off"); } catch {}
     if (on) { setup()?.resume?.().then(() => play("soundOn")); }
     else if (ctx) ctx.suspend();
     listeners.forEach((fn) => fn(on));

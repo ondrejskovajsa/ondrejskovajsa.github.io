@@ -99,7 +99,7 @@ if (zvuk && sndBtn) {
   // Kliknutí na odkazy a tlačítka (přepínač zvuku a kopírování mají vlastní zvuk)
   document.addEventListener("click", (e) => {
     const el = e.target.closest?.("a, button");
-    if (!el || el.matches("#snd, .copy, .keys-sound, .intro-snd")) return;
+    if (!el || el.matches("#snd, .copy, .keys-sound, .intro-enter, .intro-mute")) return;
     zvuk.play("tap");
   });
 }

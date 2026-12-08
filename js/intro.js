@@ -1,11 +1,12 @@
 // Úvodní animace:
 //  1) barevná plocha, v rozích popisky, počítadlo 000 → 100 a čára průběhu
+//     → brána „Vstoupit“: prohlížeč pustí zvuk až po kliknutí, takže tím se zvuk zapne pro celé intro
+//       (když prohlížeč zvuk povolí sám, brána se přeskočí)
 //  2) obří zkosené logo se ve 3D oddálí a narovná, za ním letí obrysové ozvěny
 //  3) logo se přetočí kolem svislé osy, krátký glitch
 //  4) logo odletí do hlavičky a plocha se rozpadne na pixely
-// Každý krok má svůj zvuk (js/zvuk.js). Prohlížeč ale zvuk pustí až po interakci, proto se
-// v rohu ukáže tlačítko „Zapnout zvuk“; jeho stisk úvod nepřeskočí.
-// Kliknutí jinam nebo klávesa úvod přeskočí. Při omezeném pohybu se vůbec nespustí (viz skript v <head>).
+// Každý krok má svůj zvuk (js/zvuk.js).
+// Po bráně kliknutí nebo klávesa úvod přeskočí. Při omezeném pohybu se vůbec nespustí (viz skript v <head>).
 (() => {
   const root = document.documentElement;
   const intro = document.getElementById("intro");
@@ -24,18 +25,10 @@
   const snd = window.zvuk;
   const play = (name, opts) => snd?.play(name, opts);
 
-  // Zvuk: když ho prohlížeč hned nepustí, nabídneme tlačítko
-  const sndBtn = intro.querySelector(".intro-snd");
-  if (snd && !snd.tryStart()) {
-    sndBtn.hidden = false;
-    sndBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!snd.on) snd.set(true); else snd.unlock();
-      sndBtn.textContent = "Zvuk zapnutý";
-      sndBtn.disabled = true;
-      setTimeout(() => sndBtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }), 700);
-    });
-  }
+  // Brána je potřeba, jen když prohlížeč zvuk zatím nepustí
+  const gate = intro.querySelector(".intro-gate");
+  const needGate = !!snd && !snd.tryStart();
+  let gating = false, choose = null, gateDone = 0;
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -48,16 +41,44 @@
   ctx.fillRect(0, 0, W, H);
   intro.style.background = "transparent";
 
+  // Během brány: kliknutí kamkoli = vstoupit se zvukem, Esc = bez zvuku. Potom kliknutí / klávesa úvod přeskočí.
+  const onClick = (e) => {
+    // klik / klávesa, která bránu potvrdila, nesmí hned intro přeskočit
+    if (!gating) { if (performance.now() - gateDone > 500) finish(); return; }
+    choose(!e.target.closest(".intro-mute"));
+  };
+  const onKey = (e) => {
+    if (!gating) { if (performance.now() - gateDone > 500) finish(); return; }
+    if (e.key === "Tab") return;
+    e.preventDefault();
+    choose(e.key !== "Escape");
+  };
+  intro.addEventListener("click", onClick);
+  window.addEventListener("keydown", onKey);
   const finish = () => {
     if (finished) return;
     finished = true;
     root.classList.remove("intro-on", "intro-out");
     intro.remove();
-    window.removeEventListener("keydown", finish);
+    window.removeEventListener("keydown", onKey);
   };
-  intro.addEventListener("click", finish);
-  window.addEventListener("keydown", finish);
-  setTimeout(finish, 8000); // pojistka, kdyby se cokoli zaseklo
+  const safety = () => setTimeout(finish, 8000); // pojistka, kdyby se cokoli zaseklo
+
+  const askGate = () => new Promise((resolve) => {
+    gating = true;
+    gate.hidden = false;
+    gate.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: "cubic-bezier(.2,.7,.2,1)" });
+    intro.querySelector(".intro-enter").focus({ preventScroll: true });
+    choose = (withSound) => {
+      if (!gating) return;
+      gating = false;
+      gateDone = performance.now();
+      if (withSound) snd.set(true);
+      else snd.set(false, false); // jen pro tuto návštěvu, příště se brána nabídne znovu
+      gate.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.92)" }], { duration: 260, easing: "ease-in", fill: "forwards" })
+        .finished.then(() => { gate.remove(); resolve(); });
+    };
+  });
 
   const FLY = 1900;
 
@@ -68,11 +89,11 @@
   ));
 
   // Počítadlo 000 → 100 a čára průběhu, s mírným zpomalením na konci
-  const counter = () => new Promise((resolve) => {
+  const counter = (dur) => new Promise((resolve) => {
     const start = performance.now();
     let step = -1;
     const tick = (now) => {
-      const p = Math.min((now - start) / FLY, 1);
+      const p = Math.min((now - start) / dur, 1);
       const e = 1 - Math.pow(1 - p, 3);
       count.textContent = String(Math.round(e * 100)).padStart(3, "0");
       // tiché pípnutí po každých 10 %, čím dál výš
@@ -178,7 +199,13 @@
   const fontsReady = Promise.race([document.fonts?.ready ?? Promise.resolve(), wait(700)]);
 
   fontsReady
-    .then(() => { showUi(); counter(); return fly(); })
+    .then(async () => {
+      showUi();
+      if (needGate) { await counter(1300); await askGate(); }
+      else counter(FLY);
+      safety();
+      return fly();
+    })
     .then(() => !finished && snap())
     .then(() => !finished && glitch())
     .then(() => wait(120))
