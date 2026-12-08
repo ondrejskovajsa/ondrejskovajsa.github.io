@@ -283,11 +283,12 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
 
 .wk-head { position: relative; display: flex; align-items: flex-end; }
 .wk-num {
-  font: 600 clamp(88px, 11vw, 156px)/.8 var(--sans); letter-spacing: -.07em;
-  color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .28);
+  /* obrys: tah se kreslí pod výplň barvy pozadí, takže nejsou vidět vnitřní překryvy tvarů písma (divné čárky u 3, 5, 6) */
+  font: 600 clamp(88px, 11vw, 156px)/.8 var(--sans); letter-spacing: .02em;
+  color: var(--bg); -webkit-text-stroke: 3px rgba(255, 255, 255, .28); paint-order: stroke fill;
   transition: color .45s ease, -webkit-text-stroke-color .45s ease, transform .6s cubic-bezier(.2, .7, .2, 1);
 }
-.wk-model { position: relative; width: clamp(150px, 15vw, 210px); aspect-ratio: 1; margin: 0 0 -28px -22px; }
+.wk-model { position: relative; width: clamp(150px, 15vw, 210px); aspect-ratio: 1; margin: 0 0 -28px 6px; }
 .wk-model::before {
   content: ""; position: absolute; inset: 8%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(var(--c), .22), transparent);
@@ -307,7 +308,7 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
 }
 .wk-go i { font-style: normal; color: rgb(var(--c)); transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
 
-.wk-link:hover .wk-num, .wk-link:focus-visible .wk-num, .wk.on .wk-num { color: rgba(var(--c), .12); -webkit-text-stroke-color: rgb(var(--c)); }
+.wk-link:hover .wk-num, .wk-link:focus-visible .wk-num, .wk.on .wk-num { color: color-mix(in srgb, rgb(var(--c)) 12%, var(--bg)); -webkit-text-stroke-color: rgb(var(--c)); }
 .wk-link:hover .wk-model::before, .wk-link:focus-visible .wk-model::before, .wk.on .wk-model::before { opacity: 1; transform: none; }
 .wk-link:hover .wk-go, .wk-link:focus-visible .wk-go { background-size: 100% 1.5px; }
 .wk-link:hover .wk-go i, .wk-link:focus-visible .wk-go i { transform: translateX(5px); }
