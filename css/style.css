@@ -355,3 +355,33 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
 .foot-social { display: flex; align-items: center; gap: 18px; margin: 0; flex-wrap: wrap; }
 .foot-ig { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); text-decoration: none; transition: color .2s; }
 .foot-ig:hover, .foot-ig:focus-visible { color: var(--text); }
+
+/* ---------- Okraje obrazovky: postupné rozmazání nahoře a dole ---------- */
+.edge { position: fixed; left: 0; right: 0; z-index: 40; pointer-events: none; height: clamp(70px, 11vh, 120px); }
+.edge-top { top: 68px; }
+.edge-bot { bottom: 0; }
+.edge i { position: absolute; inset: 0; }
+/* čtyři vrstvy se zesilujícím rozmazáním, každá maskou vyhrazená blíž ke kraji */
+.edge i:nth-child(1) { backdrop-filter: blur(1px); -webkit-backdrop-filter: blur(1px); }
+.edge i:nth-child(2) { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.edge i:nth-child(3) { backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+.edge i:nth-child(4) { backdrop-filter: blur(12px) saturate(1.3); -webkit-backdrop-filter: blur(12px) saturate(1.3); }
+.edge-bot i:nth-child(1) { mask: linear-gradient(to top, #000 0 40%, transparent 100%); -webkit-mask: linear-gradient(to top, #000 0 40%, transparent 100%); }
+.edge-bot i:nth-child(2) { mask: linear-gradient(to top, #000 0 25%, transparent 70%); -webkit-mask: linear-gradient(to top, #000 0 25%, transparent 70%); }
+.edge-bot i:nth-child(3) { mask: linear-gradient(to top, #000 0 12%, transparent 45%); -webkit-mask: linear-gradient(to top, #000 0 12%, transparent 45%); }
+.edge-bot i:nth-child(4) { mask: linear-gradient(to top, #000 0, transparent 25%); -webkit-mask: linear-gradient(to top, #000 0, transparent 25%); }
+.edge-top i:nth-child(1) { mask: linear-gradient(to bottom, #000 0 30%, transparent 100%); -webkit-mask: linear-gradient(to bottom, #000 0 30%, transparent 100%); }
+.edge-top i:nth-child(2) { mask: linear-gradient(to bottom, #000 0 15%, transparent 60%); -webkit-mask: linear-gradient(to bottom, #000 0 15%, transparent 60%); }
+.edge-top i:nth-child(3) { mask: linear-gradient(to bottom, #000 0 5%, transparent 35%); -webkit-mask: linear-gradient(to bottom, #000 0 5%, transparent 35%); }
+.edge-top i:nth-child(4) { mask: linear-gradient(to bottom, #000 0, transparent 18%); -webkit-mask: linear-gradient(to bottom, #000 0, transparent 18%); }
+/* duhový závoj u kraje, jako rozmazané barvy plakátů */
+.edge b { position: absolute; left: 10%; right: 10%; height: 60%; filter: blur(28px); opacity: .22; mix-blend-mode: screen;
+  background: linear-gradient(90deg, transparent, rgba(255, 106, 61, .9) 25%, rgba(190, 90, 255, .8) 50%, rgba(70, 140, 255, .9) 75%, transparent); }
+.edge-bot b { bottom: -30%; }
+.edge-top b { top: -45%; opacity: .14; }
+@media (max-width: 700px) {
+  .edge { height: 80px; }
+  .edge-top { top: 68px; }
+  .edge i:nth-child(1), .edge i:nth-child(3) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .edge b { display: none; } }
