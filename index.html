@@ -68,8 +68,22 @@
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
   </script>
   <script>
-    // Úvodní animace jen tam, kde si člověk nevypnul pohyb (samotná animace je v js/intro.js)
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro-on");
+    // Návrat z projektu (subdoména *.ondrejskovajsa.cz nebo /projekty/): bez úvodu a zpátky na místo, kde člověk klikl (js/main.js)
+    (() => {
+      let back = false, pos = null;
+      try {
+        const ref = document.referrer ? new URL(document.referrer) : null;
+        const fromProject = !!ref && (ref.hostname.endsWith(".ondrejskovajsa.cz") || (ref.origin === location.origin && ref.pathname.startsWith("/projekty/")));
+        const nav = performance.getEntriesByType("navigation")[0]?.type;
+        pos = JSON.parse(sessionStorage.getItem("navrat") || "null");
+        if (pos && Date.now() - pos.t > 6 * 3600e3) pos = null; // starší než 6 h už neplatí
+        back = fromProject || (nav === "back_forward" && !!pos);
+      } catch {}
+      window.navrat = back ? { pos } : null;
+      if (back) history.scrollRestoration = "manual";
+      // Úvodní animace jen tam, kde si člověk nevypnul pohyb a nevrací se z projektu (samotná animace je v js/intro.js)
+      else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro-on");
+    })();
     // Pojistka: když se skript úvodu nenačte nebo spadne, úvod se zavře a ukáže se web
     window.introFail = () => { document.documentElement.classList.remove("intro-on", "intro-out"); document.getElementById("intro")?.remove(); };
     window.addEventListener("error", (e) => { if (/intro\.js/.test(e.filename || "")) window.introFail(); });
@@ -331,7 +345,7 @@
 
   <script src="js/zvuk.js?v=4" defer></script>
   <script src="js/intro.js?v=6" defer></script>
-  <script src="js/main.js?v=5" defer></script>
+  <script src="js/main.js?v=6" defer></script>
   <script src="js/modely.js?v=2" type="module"></script>
   <script type="module">
   // 3D klávesy mechanické klávesnice. Reagují na myš (najetí, kliknutí) i na skutečné psaní.

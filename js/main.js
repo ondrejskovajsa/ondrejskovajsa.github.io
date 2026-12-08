@@ -84,3 +84,30 @@ if (zvuk && sndBtn) {
     zvuk.play("tap");
   });
 }
+
+// ---------- Návrat z projektu ----------
+// Při kliknutí na projekt si zapamatujeme, kde na stránce byl (sessionStorage platí jen v tomhle panelu).
+const isProject = (u) => u.hostname.endsWith(".ondrejskovajsa.cz") || (u.origin === location.origin && u.pathname.startsWith("/projekty/"));
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.("a[href]");
+  if (!a) return;
+  let u; try { u = new URL(a.href, location.href); } catch { return; }
+  if (!isProject(u)) return;
+  try { sessionStorage.setItem("navrat", JSON.stringify({ href: a.href, top: a.getBoundingClientRect().top, y: scrollY, t: Date.now() })); } catch {}
+});
+// Po návratu (bez úvodu, viz <head>) posunout stránku zpět; dokud se nenačte písmo a obrázky, pozice se ještě doladí,
+// ale jen pokud mezitím člověk sám neposunul.
+if (window.navrat?.pos) {
+  const p = window.navrat.pos;
+  let touched = false;
+  for (const t of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(t, () => (touched = true), { once: true, passive: true });
+  const restore = () => {
+    if (touched) return;
+    const el = [...document.querySelectorAll("a[href]")].find((a) => a.href === p.href);
+    const y = el ? el.getBoundingClientRect().top + scrollY - p.top : p.y;
+    scrollTo({ top: Math.max(0, y), behavior: "instant" });
+  };
+  restore();
+  document.fonts?.ready.then(restore);
+  addEventListener("load", restore, { once: true });
+}
