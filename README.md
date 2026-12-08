@@ -4,7 +4,10 @@ Osobní web Ondřeje Skovajsy – vývojáře.
 
 - `index.html` – stránka
 - `css/style.css` – vzhled
-- `js/main.js` – animace sekcí, 3D náklon karet, kopírování e-mailu
+- `js/main.js` – animace sekcí, 3D náklon karet, kopírování e-mailu, zvuky při najetí a kliknutí
+- `js/intro.js` – úvodní animace s logem
+- `js/zvuk.js` – všechny zvuky webu; skládají se v prohlížeči přes Web Audio, žádné nahrávky
+- `favicon.svg` a logo v `index.html` (`#logo-s`) – vektorizované logo
 - 3D klávesy (Three.js) jsou přímo v `index.html`, aby stránka šla otevřít i z disku
 - `projekty/forno/` – ukázkový web pizzerie
 - `CNAME` – vlastní doména pro GitHub Pages

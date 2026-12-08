@@ -1,16 +1,17 @@
 // Úvodní animace:
 //  1) barevná plocha, v rozích popisky, počítadlo 000 → 100 a čára průběhu
-//  2) obří zkosené "OS" se ve 3D oddálí a narovná, za ním letí obrysové ozvěny
-//  3) písmena se rozskočí, S se přetočí, krátký glitch
+//  2) obří zkosené logo se ve 3D oddálí a narovná, za ním letí obrysové ozvěny
+//  3) logo se přetočí kolem svislé osy, krátký glitch
 //  4) logo odletí do hlavičky a plocha se rozpadne na pixely
-// Kliknutí nebo klávesa ji přeskočí. Při omezeném pohybu se vůbec nespustí (viz skript v <head>).
+// Každý krok má svůj zvuk (js/zvuk.js). Prohlížeč ale zvuk pustí až po interakci, proto se
+// v rohu ukáže tlačítko „Zapnout zvuk“; jeho stisk úvod nepřeskočí.
+// Kliknutí jinam nebo klávesa úvod přeskočí. Při omezeném pohybu se vůbec nespustí (viz skript v <head>).
 (() => {
   const root = document.documentElement;
   const intro = document.getElementById("intro");
   if (!intro || !root.classList.contains("intro-on")) { intro?.remove(); return; }
 
   const mark = intro.querySelector(".intro-mark");
-  const letters = intro.querySelectorAll(".intro-l");
   const echoes = intro.querySelectorAll(".intro-echo");
   const ui = intro.querySelectorAll(".intro-ui > span");
   const count = document.getElementById("intro-count");
@@ -20,6 +21,21 @@
   const color = getComputedStyle(root).getPropertyValue("--accent").trim() || "#ff6a3d";
   document.getElementById("intro-year").textContent = new Date().getFullYear();
   let finished = false;
+  const snd = window.zvuk;
+  const play = (name, opts) => snd?.play(name, opts);
+
+  // Zvuk: když ho prohlížeč hned nepustí, nabídneme tlačítko
+  const sndBtn = intro.querySelector(".intro-snd");
+  if (snd && !snd.tryStart()) {
+    sndBtn.hidden = false;
+    sndBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!snd.on) snd.set(true); else snd.unlock();
+      sndBtn.textContent = "Zvuk zapnutý";
+      sndBtn.disabled = true;
+      setTimeout(() => sndBtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }), 700);
+    });
+  }
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -54,10 +70,14 @@
   // Počítadlo 000 → 100 a čára průběhu, s mírným zpomalením na konci
   const counter = () => new Promise((resolve) => {
     const start = performance.now();
+    let step = -1;
     const tick = (now) => {
       const p = Math.min((now - start) / FLY, 1);
       const e = 1 - Math.pow(1 - p, 3);
       count.textContent = String(Math.round(e * 100)).padStart(3, "0");
+      // tiché pípnutí po každých 10 %, čím dál výš
+      const s = Math.floor(e * 10);
+      if (s !== step) { step = s; play("count", { p: e }); }
       bar.style.transform = `scaleX(${e})`;
       if (p < 1 && !finished) requestAnimationFrame(tick); else resolve();
     };
@@ -73,6 +93,7 @@
   ];
   const fly = () => {
     [mark, ...echoes].forEach((el) => { el.style.visibility = "visible"; });
+    play("whoosh", { dur: FLY / 1000 });
     echoes.forEach((el, i) => {
       el.style.opacity = String(.55 - i * .15);
       el.animate(flyFrames, { duration: FLY, delay: 70 * (i + 1), easing: "cubic-bezier(.7,0,.25,1)", fill: "forwards" });
@@ -80,28 +101,25 @@
     return mark.animate(flyFrames, { duration: FLY, easing: "cubic-bezier(.7,0,.25,1)", fill: "forwards" }).finished;
   };
 
-  // Ozvěny se po dosednutí rozjedou do stran a zmizí, písmena se rozskočí a S se přetočí
+  // Ozvěny se po dosednutí rozjedou do stran a zmizí, logo se přetočí kolem svislé osy
   const snap = () => {
+    play("impact");
+    play("flip");
     echoes.forEach((el, i) => el.animate(
       [{ opacity: el.style.opacity, transform: "scale(1)" }, { opacity: 0, transform: `scale(${1.25 + i * .2})` }],
       { duration: 500, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" },
     ));
-    const [o, s] = letters;
-    o.animate([
-      { transform: "translateX(0)" },
-      { transform: "translateX(-.14em) rotate(-8deg)", offset: .4 },
-      { transform: "translateX(0)" },
-    ], { duration: 620, easing: "cubic-bezier(.5,0,.2,1)" });
-    return s.animate([
-      { transform: "perspective(600px) translateX(0) rotateY(0deg)" },
-      { transform: "perspective(600px) translateX(.14em) rotateY(180deg)", offset: .4 },
-      { transform: "perspective(600px) translateX(0) rotateY(360deg)" },
-    ], { duration: 620, easing: "cubic-bezier(.5,0,.2,1)" }).finished;
+    return mark.animate([
+      { transform: "perspective(700px) rotateY(0deg) scale(1)" },
+      { transform: "perspective(700px) rotateY(180deg) scale(1.12)", offset: .45 },
+      { transform: "perspective(700px) rotateY(360deg) scale(1)" },
+    ], { duration: 680, easing: "cubic-bezier(.5,0,.2,1)" }).finished;
   };
 
   // Krátký glitch (výřezy jsou v CSS) a s ním trhnutí celého loga
   const glitch = () => {
     mark.classList.add("glitch");
+    play("glitch");
     mark.animate([
       { transform: "translate(0,0) skewX(0)" },
       { transform: "translate(-6px,2px) skewX(-6deg)" },
@@ -111,15 +129,16 @@
     return wait(340).then(() => mark.classList.remove("glitch"));
   };
 
-  // Logo odletí na místo "OS" v hlavičce, popisky zmizí
+  // Logo odletí na své místo v hlavičce, popisky zmizí
   const land = () => {
+    play("land");
     ui.forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }));
     const target = document.querySelector(".logo-mark");
     const from = mark.getBoundingClientRect();
     const to = target ? target.getBoundingClientRect() : { left: 24, top: 17, width: 34, height: 34 };
     const dx = to.left + to.width / 2 - (from.left + from.width / 2);
     const dy = to.top + to.height / 2 - (from.top + from.height / 2);
-    const s = (to.height * .55) / from.height;
+    const s = to.width / from.width;
     return mark.animate([
       { transform: "translate(0,0) scale(1) rotate(0)", opacity: 1 },
       { transform: `translate(${dx * .15}px,${dy * .15}px) scale(1.12) rotate(-4deg)`, opacity: 1, offset: .25 },
@@ -129,6 +148,7 @@
 
   // Plocha se rozpadne na čtverečky od středu ven, s trochou náhody
   const dissolve = () => new Promise((resolve) => {
+    play("sparkle", { dur: 0.75 });
     const cell = W < 700 ? 22 : 30;
     const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
     const cx = W / 2, cy = H / 2, maxD = Math.hypot(cx, cy);
@@ -154,7 +174,7 @@
     requestAnimationFrame(frame);
   });
 
-  // Počkáme na písmo (max. 700 ms), ať "OS" naskočí rovnou ve správném fontu
+  // Počkáme na písmo popisků (max. 700 ms)
   const fontsReady = Promise.race([document.fonts?.ready ?? Promise.resolve(), wait(700)]);
 
   fontsReady

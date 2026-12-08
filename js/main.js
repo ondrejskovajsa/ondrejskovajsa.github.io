@@ -1,4 +1,4 @@
-// Drobnosti stránky: rok v patičce, stín hlavičky, objevování sekcí, 3D náklon karet, kopírování e-mailu
+// Drobnosti stránky: rok v patičce, stín hlavičky, objevování sekcí, 3D náklon karet, kopírování e-mailu, zvuky
 document.documentElement.classList.add("js");
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -22,6 +22,7 @@ if ("IntersectionObserver" in window && !reduceMotion) {
       const i = [...e.target.parentElement.children].indexOf(e.target);
       e.target.style.transitionDelay = e.target.classList.contains("card") ? `${(i % 3) * 80}ms` : "";
       e.target.classList.add("in");
+      if (e.target.classList.contains("sec-head")) window.zvuk?.play("reveal");
       io.unobserve(e.target);
     });
   }, { rootMargin: "0px 0px -8% 0px" });
@@ -53,6 +54,7 @@ document.querySelectorAll("[data-copy]").forEach((btn) => {
     try {
       await navigator.clipboard.writeText(btn.dataset.copy);
       label.textContent = "Zkopírováno";
+      window.zvuk?.play("chime");
       btn.classList.add("done");
     } catch {
       label.textContent = "Kopírování nejde";
@@ -60,3 +62,44 @@ document.querySelectorAll("[data-copy]").forEach((btn) => {
     setTimeout(() => { label.textContent = "Kopírovat"; btn.classList.remove("done"); }, 2000);
   });
 });
+
+// ---------- Zvuky (js/zvuk.js) ----------
+const zvuk = window.zvuk;
+const sndBtn = document.getElementById("snd");
+if (zvuk && sndBtn) {
+  const show = (on) => {
+    sndBtn.setAttribute("aria-pressed", String(on));
+    sndBtn.title = on ? "Zvuky webu: zapnuté" : "Zvuky webu: vypnuté";
+  };
+  show(zvuk.on);
+  zvuk.onChange(show);
+  sndBtn.addEventListener("click", () => zvuk.toggle());
+
+  // Najetí myší: jemné ťuknutí, každý typ prvku trochu jinak vysoko
+  const HOVER = [
+    [".card", 0.8],
+    [".tech li", 1.25],
+    [".nav a, .snd, .logo", 1.1],
+    [".btn, .copy, .keys-sound, .links a, .mail, .sec-head a", 1],
+  ];
+  const sel = HOVER.map(([q]) => q).join(", ");
+  let lastEl = null;
+  if (window.matchMedia("(hover: hover)").matches) {
+    document.addEventListener("pointerover", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const el = e.target.closest?.(sel);
+      if (el === lastEl) return;
+      lastEl = el;
+      if (!el) return;
+      const pitch = HOVER.find(([q]) => el.matches(q))?.[1] ?? 1;
+      zvuk.play("tick", { pitch: pitch * (0.97 + Math.random() * 0.06) });
+    });
+  }
+
+  // Kliknutí na odkazy a tlačítka (přepínač zvuku a kopírování mají vlastní zvuk)
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest?.("a, button");
+    if (!el || el.matches("#snd, .copy, .keys-sound, .intro-snd")) return;
+    zvuk.play("tap");
+  });
+}

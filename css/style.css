@@ -62,30 +62,43 @@ body::before {
 .intro-bar i { display: block; height: 100%; width: 100%; background: var(--bg); transform: scaleX(0); transform-origin: left; }
 @media (max-width: 600px) { .intro-tr, .intro-br { display: none; } }
 
+/* Tlačítko „Zapnout zvuk“ v úvodu (prohlížeč pustí zvuk až po kliknutí) */
+.intro-snd {
+  position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 10px;
+  font: 500 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase;
+  color: var(--bg); background: transparent; border: 1.5px solid var(--bg); border-radius: 999px;
+  padding: 10px 16px; cursor: pointer; z-index: 2;
+}
+.intro-snd::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--bg);
+  animation: intro-snd-pulse 1s ease-in-out infinite;
+}
+.intro-snd:hover { background: var(--bg); color: var(--accent); }
+.intro-snd:hover::before { background: var(--accent); }
+.intro-snd:disabled { cursor: default; }
+.intro-snd:disabled::before { animation: none; }
+@keyframes intro-snd-pulse { 50% { transform: scale(.45); opacity: .5; } }
+
 /* Logo a jeho obrysové "ozvěny", které letí za ním */
 .intro-stack { display: grid; place-items: center; }
 .intro-stack > * { grid-area: 1 / 1; }
 .intro-mark, .intro-echo {
-  position: relative;
+  position: relative; display: block;
+  width: clamp(190px, 30vw, 400px); aspect-ratio: 114.3 / 74.5;
   visibility: hidden;
-  font: 700 clamp(96px, 17vw, 220px)/1 var(--sans);
-  letter-spacing: -.07em;
   color: var(--bg);
   will-change: transform;
   user-select: none;
-  white-space: nowrap;
 }
-.intro-echo { color: transparent; -webkit-text-stroke: 1.5px var(--bg); }
-.intro-l { display: inline-block; will-change: transform; }
+.intro-mark svg, .intro-echo { overflow: visible; }
+.intro-logo { display: block; width: 100%; height: 100%; fill: currentColor; }
+.intro-echo { fill: none; stroke: var(--bg); stroke-width: .55; }
 
 /* Krátký "glitch": dva posunuté výřezy loga v barvách webu */
-.intro-mark::before, .intro-mark::after {
-  content: attr(data-t);
-  position: absolute; inset: 0;
-  opacity: 0; pointer-events: none;
-}
-.intro-mark.glitch::before { opacity: 1; color: #fff; animation: intro-gl-a .34s steps(1) both; }
-.intro-mark.glitch::after { opacity: 1; color: #6e46c8; animation: intro-gl-b .34s steps(1) both; }
+.intro-gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.intro-mark.glitch .intro-gl-a { opacity: 1; fill: #fff; animation: intro-gl-a .34s steps(1) both; }
+.intro-mark.glitch .intro-gl-b { opacity: 1; fill: #6e46c8; animation: intro-gl-b .34s steps(1) both; }
 @keyframes intro-gl-a {
   0%   { clip-path: inset(10% 0 70% 0); transform: translate(-8px, 0); }
   25%  { clip-path: inset(55% 0 20% 0); transform: translate(10px, 0); }
@@ -133,10 +146,11 @@ p { margin: 0; }
 .top-in { display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .logo-mark {
-  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px;
-  background: var(--text); color: var(--bg);
-  font: 600 13px/1 var(--mono); letter-spacing: -.02em;
+  display: block; width: 44px; height: 29px; flex: none; overflow: visible;
+  fill: var(--text);
+  transition: fill .25s ease, transform .7s cubic-bezier(.5, 0, .2, 1);
 }
+.logo:hover .logo-mark { fill: var(--accent); transform: perspective(300px) rotateY(360deg); }
 .logo-name { font-weight: 500; font-size: 15px; }
 .nav { display: flex; align-items: center; gap: 6px; }
 .nav a {
@@ -144,6 +158,16 @@ p { margin: 0; }
   padding: 8px 12px; border-radius: 8px; transition: color .2s ease, background .2s ease;
 }
 .nav a:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+.snd {
+  display: grid; place-items: center; width: 38px; height: 38px; padding: 0;
+  color: var(--muted); background: none; border: 1px solid transparent; border-radius: 9px; cursor: pointer;
+  transition: color .2s ease, background .2s ease;
+}
+.snd:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+.snd .snd-off { display: none; }
+.snd[aria-pressed="false"] .snd-on { display: none; }
+.snd[aria-pressed="false"] .snd-off { display: inline; }
+.snd[aria-pressed="true"] { color: var(--text); }
 .nav .nav-gh {
   display: inline-flex; align-items: center; gap: 8px; color: var(--text);
   border: 1px solid var(--line-2); margin-left: 6px;
@@ -176,6 +200,16 @@ p { margin: 0; }
   font-size: 13px; color: var(--muted); opacity: 0; transition: opacity 1s ease .6s;
 }
 .keys.ready .keys-hint { opacity: 1; }
+.hint-touch { display: none; }
+.hint-touch b { color: var(--text); font-weight: 500; }
+@media (hover: none) { .hint-desk { display: none; } .hint-touch { display: inline; } }
+/* výpis toho, co se na klávesách napsalo */
+.keys-out {
+  position: absolute; left: 0; right: 0; top: 6%; text-align: center; pointer-events: none;
+  font: 500 clamp(15px, 1.6vw, 19px)/1 var(--mono); color: var(--text); white-space: pre;
+  opacity: 0; transform: translateY(6px); transition: opacity .3s ease, transform .3s ease;
+}
+.keys-out.on { opacity: 1; transform: none; }
 .keys-sound {
   position: absolute; top: 2%; right: 2%; z-index: 1;
   font: 500 12px/1 var(--mono); color: var(--muted); background: none;
@@ -217,11 +251,15 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
 }
 .card:hover .card-glow { opacity: 1; }
 .card-icon {
-  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px;
-  color: rgb(var(--c)); background: rgba(var(--c), .1); border: 1px solid rgba(var(--c), .3);
+  position: relative; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 14px;
+  color: rgb(var(--c));
+  background: radial-gradient(120% 120% at 30% 20%, rgba(var(--c), .22), rgba(var(--c), .05) 70%);
+  border: 1px solid rgba(var(--c), .32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 8px 24px -12px rgba(var(--c), .55);
   transform: translateZ(30px);
 }
-.card-icon svg { width: 21px; height: 21px; }
+.card-icon svg { width: 27px; height: 27px; transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+.card:hover .card-icon svg { transform: scale(1.12) rotate(-6deg); }
 .card h3 { margin-top: 26px; font-size: 22px; letter-spacing: -.02em; transform: translateZ(20px); }
 .card-url { margin-top: 6px; font: 400 13px/1.4 var(--mono); color: var(--muted); }
 .card-text { margin-top: 18px; color: #b3b3b9; font-size: 15.5px; line-height: 1.55; }
@@ -296,6 +334,8 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
   .logo-name { display: none; }
   .cards { grid-template-columns: 1fr; }
   .card { min-height: 0; }
-  .keys-hint { display: none; }
+  .keys { aspect-ratio: 1.3 / 1; margin-top: 8px; }
+  .keys-hint { bottom: -4px; }
+  .keys-sound { top: 0; right: 0; }
   .foot-in { flex-direction: column; gap: 4px; }
 }
