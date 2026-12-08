@@ -56,11 +56,49 @@ if (zvuk && sndBtn) {
   zvuk.onChange(show);
   sndBtn.addEventListener("click", () => zvuk.toggle());
 
+  // Hudba: vlastní tlačítko s vlnkou. Hraje-li hudba, vlnka se vlní podle její hlasitosti, jinak je to pomlčka.
+  const musBtn = document.getElementById("mus");
+  if (musBtn && zvuk.setMusic) {
+    const cv = musBtn.querySelector("canvas"), g = cv.getContext("2d");
+    const W = 30, H = 20, dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr);
+    let amp = 0, lvl = 0, raf = 0, t0 = performance.now();
+    const showMus = (on) => {
+      musBtn.setAttribute("aria-pressed", String(on));
+      musBtn.title = on ? "Hudba: zapnutá" : "Hudba: vypnutá";
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+    function draw(now) {
+      raf = 0;
+      const playing = zvuk.music ? zvuk.musicLevel() : 0;
+      lvl += (playing - lvl) * 0.25;                                     // rychle sleduje beat
+      const target = zvuk.music && playing > 0.002 ? 0.35 + lvl * 1.6 : 0; // hraje → vlní se, jinak pomlčka
+      amp += (Math.min(1, target) - amp) * 0.12;
+      const t = (now - t0) / 1000;
+      g.clearRect(0, 0, W, H);
+      g.strokeStyle = getComputedStyle(musBtn).color;
+      g.lineWidth = 1.8; g.lineCap = "round"; g.lineJoin = "round";
+      g.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const x = i / 40, env = Math.sin(Math.PI * x) ** 2;              // uprostřed nejvíc, na krajích rovně
+        const wave = Math.sin(x * 14 - t * 9) * 0.7 + Math.sin(x * 23 + t * 6) * 0.3;
+        g.lineTo(2 + x * (W - 4), H / 2 + wave * env * amp * (H / 2 - 2));
+      }
+      g.stroke();
+      // dokud se něco hýbe, kreslí dál; vypnutá a usazená pomlčka nic nestojí
+      if (zvuk.music || amp > 0.01) raf = requestAnimationFrame(draw);
+    }
+    showMus(zvuk.music);
+    zvuk.onMusic(showMus);
+    musBtn.addEventListener("click", () => zvuk.toggleMusic());
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && !raf) raf = requestAnimationFrame(draw); });
+  }
+
   // Najetí myší: jemné ťuknutí, každý typ prvku trochu jinak vysoko
   const HOVER = [
     [".wk-link", 0.8],
     [".tech li", 1.25],
-    [".nav a, .snd, .logo", 1.1],
+    [".nav a, .snd, .mus, .logo", 1.1],
     [".btn, .copy, .keys-sound, .links a, .mail, .sec-head a", 1],
   ];
   const sel = HOVER.map(([q]) => q).join(", ");

@@ -62,60 +62,277 @@ function label(text, { ink = "#111", bg = null, w = 256, h = 128, size = 64, wei
 
 function pizza() {
   const root = new THREE.Group();
-  const R = 1.05, CUT = Math.PI / 4;
-  const dough = mat("#d9a05b", { roughness: 0.8, clearcoat: 0 });
-  const sauce = mat("#c8442c", { roughness: 0.6 });
-  const cheese = mat("#f2cf72", { roughness: 0.45, clearcoat: 0.4 });
-  const salami = mat("#a3301f", { roughness: 0.5 });
-  const basil = mat("#3d9a4c", { roughness: 0.6 });
+  const R = 1.05, CUT = Math.PI / 4, TOP = 0.075, RT = R - 0.1;
+  const rand = (() => { let x = 7; return () => ((x = (x * 16807) % 2147483647) / 2147483647); })(); // stejná pizza při každém načtení
 
-  // část pizzy: korpus, omáčka, sýr a okraj jako výseč (start, délka)
+  // vrch pizzy jako textura: omáčka, roztavená mozzarella s propečenými místy (souřadnice textury sedí na víčko válce)
+  const N = 1024;
+  const toPx = (x, z) => [(z / RT * 0.5 + 0.5) * N, (0.5 - x / RT * 0.5) * N];
+  const topCv = document.createElement("canvas"), bumpCv = document.createElement("canvas");
+  topCv.width = topCv.height = bumpCv.width = bumpCv.height = N;
+  const g = topCv.getContext("2d"), bg = bumpCv.getContext("2d");
+  g.fillStyle = "#b8321c"; g.fillRect(0, 0, N, N);
+  for (let i = 0; i < 260; i++) { // zrnitá rajčatová omáčka
+    g.fillStyle = `rgba(${rand() < 0.5 ? "120,20,10" : "230,90,50"},${0.15 + rand() * 0.2})`;
+    g.beginPath(); g.arc(rand() * N, rand() * N, 4 + rand() * 18, 0, 7); g.fill();
+  }
+  bg.fillStyle = "#000"; bg.fillRect(0, 0, N, N);
+  const blob = (ctx, x, y, r, fill) => {
+    ctx.fillStyle = fill; ctx.beginPath();
+    for (let k = 0; k <= 24; k++) {
+      const a = k / 24 * Math.PI * 2, rr = r * (0.75 + rand() * 0.45);
+      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.fill();
+  };
+  // mozzarella: velké nepravidelné skvrny, mezi nimi prosvítá omáčka
+  for (let i = 0; i < 46; i++) {
+    const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * 0.42 * N;
+    const x = N / 2 + Math.cos(a) * d, y = N / 2 + Math.sin(a) * d, r = 40 + rand() * 70;
+    blob(g, x, y, r, "#f6e2a8");
+    blob(bg, x, y, r, "#9a9a9a");
+  }
+  for (let i = 0; i < 120; i++) { // zlatavé a propečené bublinky na sýru
+    const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * 0.42 * N;
+    const x = N / 2 + Math.cos(a) * d, y = N / 2 + Math.sin(a) * d, r = 5 + rand() * 16;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, rand() < 0.3 ? "rgba(120,60,20,.75)" : "rgba(214,150,60,.7)");
+    gr.addColorStop(1, "rgba(214,150,60,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    bg.fillStyle = "#fff"; bg.beginPath(); bg.arc(x, y, r * 0.7, 0, 7); bg.fill();
+  }
+  const topTex = new THREE.CanvasTexture(topCv); topTex.colorSpace = THREE.SRGBColorSpace; topTex.anisotropy = 4;
+  const bumpTex = new THREE.CanvasTexture(bumpCv);
+  const topMat = mat("#ffffff", { map: topTex, bumpMap: bumpTex, bumpScale: 2.5, roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.35 });
+
+  // okraj: zlatavé těsto s typickými připálenými puchýřky
+  const crustTex = canvasTex(512, 128, (c, w, h) => {
+    const gr = c.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, "#e8b878"); gr.addColorStop(0.5, "#c98a4a"); gr.addColorStop(1, "#e0aa6a");
+    c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 70; i++) {
+      const x = rand() * w, y = h * (0.2 + rand() * 0.45), r = 2 + rand() * 7;
+      const sg = c.createRadialGradient(x, y, 0, x, y, r * 1.8);
+      sg.addColorStop(0, "rgba(40,22,10,.95)"); sg.addColorStop(0.5, "rgba(80,40,15,.5)"); sg.addColorStop(1, "rgba(80,40,15,0)");
+      c.fillStyle = sg; c.beginPath(); c.arc(x, y, r * 1.8, 0, 7); c.fill();
+    }
+    for (let i = 0; i < 300; i++) { c.fillStyle = `rgba(255,240,200,${rand() * 0.25})`; c.fillRect(rand() * w, rand() * h, 1.5, 1.5); } // mouka
+  });
+  crustTex.wrapS = THREE.RepeatWrapping;
+  const crustMat = mat("#ffffff", { map: crustTex, roughness: 0.85, clearcoat: 0 });
+  const doughMat = mat("#e3b47c", { roughness: 0.9, clearcoat: 0 });
+  // řez: těsto dole, tenká omáčka a sýr nahoře
+  const cutTex = canvasTex(64, 64, (c, w, h) => {
+    const gr = c.createLinearGradient(0, h, 0, 0);
+    gr.addColorStop(0, "#d9a466"); gr.addColorStop(0.62, "#f0cf98"); gr.addColorStop(0.66, "#b8321c"); gr.addColorStop(0.8, "#b8321c"); gr.addColorStop(0.84, "#f6e2a8"); gr.addColorStop(1, "#f3d58c");
+    c.fillStyle = gr; c.fillRect(0, 0, w, h);
+  });
+  const cutMat = mat("#ffffff", { map: cutTex, roughness: 0.7, side: THREE.DoubleSide });
+
   function part(start, len) {
     const g = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.1, 48, 1, false, start, len), dough);
-    const sa = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.1, R - 0.1, 0.03, 48, 1, false, start, len), sauce);
-    sa.position.y = 0.06;
-    const ch = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.16, R - 0.16, 0.03, 48, 1, false, start, len), cheese);
-    ch.position.y = 0.085;
-    const crust = new THREE.Mesh(new THREE.TorusGeometry(R - 0.04, 0.1, 12, 48, len), dough);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.02, R - 0.06, 0.07, 64, 1, false, start, len), doughMat);
+    base.position.y = 0.02;
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(RT, RT, 0.012, 64, 1, false, start, len), [doughMat, topMat, doughMat]);
+    top.position.y = TOP - 0.006;
+    // nadýchaný okraj: zploštělý torus se zvlněním
+    const tg = new THREE.TorusGeometry(R - 0.07, 0.085, 14, 96, len);
+    const tp = tg.attributes.position;
+    for (let k = 0; k < tp.count; k++) {
+      const x = tp.getX(k), y = tp.getY(k), z = tp.getZ(k), a = Math.atan2(y, x);
+      const wob = 1 + 0.08 * Math.sin(a * 9 + 1) + 0.05 * Math.sin(a * 23);
+      const cx = Math.cos(a) * (R - 0.07), cy = Math.sin(a) * (R - 0.07);
+      tp.setXYZ(k, cx + (x - cx) * wob, cy + (y - cy) * wob, z * 1.25 * wob);
+    }
+    tg.computeVertexNormals();
+    const crust = new THREE.Mesh(tg, crustMat);
     crust.rotation.x = Math.PI / 2;
     crust.rotation.z = Math.PI / 2 - start - len;
     crust.position.y = 0.06;
-    g.add(base, sa, ch, crust);
-    [base, sa, ch].forEach((m) => (m.material.side = THREE.DoubleSide));
+    // plochy řezu na obou koncích výseče
+    [start, start + len].forEach((a) => {
+      const cut = new THREE.Mesh(new THREE.PlaneGeometry(R - 0.08, 0.09), cutMat);
+      cut.rotation.y = a - Math.PI / 2;
+      cut.position.set(Math.sin(a) * (R - 0.08) / 2, 0.035, Math.cos(a) * (R - 0.08) / 2);
+      g.add(cut);
+    });
+    g.add(base, top, crust);
     return g;
   }
   const whole = part(CUT, Math.PI * 2 - CUT);
   const slice = part(0, CUT);
   root.add(whole, slice);
 
-  // obloha: salám a bazalka (na výseči taky kousek)
-  const spots = [[0.55, 1.3], [0.6, 2.4], [0.3, 3.1], [0.62, 3.7], [0.62, 4.8], [0.32, 5.3], [0.62, 0.4]];
+  // salám: plátky s tukovými zrnky a propečeným okrajem, mírně prohnuté
+  const salamiTex = canvasTex(128, 128, (c, w, h) => {
+    const gr = c.createRadialGradient(64, 64, 20, 64, 64, 64);
+    gr.addColorStop(0, "#b4322a"); gr.addColorStop(0.82, "#9a2420"); gr.addColorStop(1, "#4a120e");
+    c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(250,${200 + rand() * 40},${190 + rand() * 30},.85)`; c.beginPath(); c.arc(14 + rand() * 100, 14 + rand() * 100, 1.5 + rand() * 3.5, 0, 7); c.fill(); }
+  });
+  const salamiMat = mat("#ffffff", { map: salamiTex, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 });
+  const salamiGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.025, 28);
+  { const p = salamiGeo.attributes.position; for (let k = 0; k < p.count; k++) { const r2 = (p.getX(k) ** 2 + p.getZ(k) ** 2) / 0.0256; p.setY(k, p.getY(k) + r2 * 0.03); } salamiGeo.computeVertexNormals(); }
+  const spots = [[0.55, 1.3], [0.62, 2.35], [0.28, 3.0], [0.64, 3.75], [0.6, 4.85], [0.3, 5.45], [0.6, 0.42]];
   spots.forEach(([r, a], i) => {
-    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 20), salami);
-    // three.js měří úhel válce od osy +z, sin/cos tomu odpovídá
-    s.position.set(Math.sin(a) * r, 0.11, Math.cos(a) * r);
+    const s = new THREE.Mesh(salamiGeo, salamiMat);
+    s.position.set(Math.sin(a) * r, TOP + 0.012, Math.cos(a) * r);
+    s.rotation.set((rand() - 0.5) * 0.12, rand() * 6, (rand() - 0.5) * 0.12);
     (i === spots.length - 1 ? slice : whole).add(s);
   });
-  [[0.42, 1.9], [0.75, 3.4], [0.2, 4.4], [0.75, 5.7]].forEach(([r, a]) => {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), basil);
-    b.scale.set(1.3, 0.25, 0.7);
-    b.rotation.y = a;
-    b.position.set(Math.sin(a) * r, 0.12, Math.cos(a) * r);
-    whole.add(b);
+
+  // bazalka: tvarované lístky se žilkou
+  const leaf = new THREE.Shape();
+  leaf.moveTo(0, -0.13);
+  leaf.quadraticCurveTo(0.09, -0.04, 0, 0.13);
+  leaf.quadraticCurveTo(-0.09, -0.04, 0, -0.13);
+  const leafGeo = new THREE.ExtrudeGeometry(leaf, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1, curveSegments: 10 });
+  { const p = leafGeo.attributes.position; for (let k = 0; k < p.count; k++) p.setZ(k, p.getZ(k) + Math.abs(p.getX(k)) * 0.35); leafGeo.computeVertexNormals(); }
+  const basil = mat("#2f8a3e", { roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+  [[0.42, 1.85], [0.76, 3.25], [0.18, 4.35], [0.76, 5.75], [0.45, 0.25]].forEach(([r, a], i) => {
+    const b = new THREE.Mesh(leafGeo, basil);
+    b.rotation.set(-Math.PI / 2, 0, rand() * 6);
+    b.position.set(Math.sin(a) * r, TOP + 0.03, Math.cos(a) * r);
+    (i === 4 ? slice : whole).add(b);
   });
-  root.add(softShadow(3.2, -0.12));
+  // černé olivy
+  const olive = mat("#1d1a1c", { roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
+  const oliveGeo = new THREE.TorusGeometry(0.045, 0.022, 10, 20);
+  [[0.75, 1.75], [0.45, 2.85], [0.8, 4.3], [0.4, 5.0], [0.78, 5.25], [0.15, 1.0]].forEach(([r, a]) => {
+    const o = new THREE.Mesh(oliveGeo, olive);
+    o.rotation.x = -Math.PI / 2;
+    o.position.set(Math.sin(a) * r, TOP + 0.015, Math.cos(a) * r);
+    whole.add(o);
+  });
+
+  // natahující se sýr: každé vlákno je jiné (silný pruh, tenká napjatá nitka, plochá blána, rozdvojené vlákno),
+  // jen ze sýra u řezu (ne z okraje); liší se tloušťkou, zploštěním, místem zúžení, hrbolky, zkroucením a odstínem
+  const cheeseMats = ["#fbe7b4", "#f6dc9a", "#fff0c8"].map((c) => mat(c, { roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.3, emissive: "#3a2a10", side: THREE.DoubleSide }));
+  const SEG = 24, RAD = 8;
+  const strandIdx = [];
+  for (let i = 0; i < SEG; i++) for (let k = 0; k < RAD; k++) {
+    const a0 = i * RAD + k, a1 = i * RAD + (k + 1) % RAD, b0 = a0 + RAD, b1 = a1 + RAD;
+    strandIdx.push(a0, a1, b0, a1, b1, b0);
+  }
+  const KINDS = {
+    rope:   () => ({ w: 0.034 + rand() * 0.016, fl: 0.55 + rand() * 0.2, neck: 0.32, sag: 0.7 + rand() * 0.5, lump: 0.18 }),
+    thread: () => ({ w: 0.009 + rand() * 0.006, fl: 0.9, neck: 0.55, sag: 0.15 + rand() * 0.2, lump: 0.08 }),
+    sheet:  () => ({ w: 0.05 + rand() * 0.02, fl: 0.18 + rand() * 0.1, neck: 0.4, sag: 0.5 + rand() * 0.4, lump: 0.25 }),
+    drip:   () => ({ w: 0.026 + rand() * 0.01, fl: 0.75, neck: 0.22, sag: 1.3 + rand() * 0.5, lump: 0.35 }),
+  };
+  // [úhel, vzdálenost od středu, druh]; „fork“ = jedno silné vlákno, které se u dílku rozdělí na dvě tenká
+  const layout = [[0.02, 0.14, "rope"], [0.0, 0.27, "thread"], [0.03, 0.36, "sheet"], [0.01, 0.5, "drip"], [0.0, 0.6, "thread"], [0.02, 0.7, "fork"],
+    [CUT - 0.02, 0.18, "thread"], [CUT - 0.03, 0.3, "rope"], [CUT - 0.01, 0.45, "fork"], [CUT - 0.02, 0.56, "sheet"], [CUT - 0.0, 0.66, "thread"], [CUT - 0.03, 0.74, "rope"]];
+  const strings = [];
+  const addStrand = (ang, r, kind, extra = {}) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array((SEG + 1) * RAD * 3), 3));
+    geo.setAttribute("normal", new THREE.BufferAttribute(new Float32Array((SEG + 1) * RAD * 3), 3));
+    geo.setIndex(strandIdx);
+    const m = new THREE.Mesh(geo, cheeseMats[(rand() * cheeseMats.length) | 0]);
+    m.frustumCulled = false; m.visible = false;
+    root.add(m);
+    const side = ang < CUT / 2 ? -1 : 1; // na zbytku pizzy začíná kousek za řezem, na dílku kousek před ním
+    const st = {
+      m, ...KINDS[kind](),
+      p: new THREE.Vector3(Math.sin(ang + side * (0.03 + rand() * 0.04)) * r, TOP + 0.002, Math.cos(ang + side * (0.03 + rand() * 0.04)) * r),
+      q: new THREE.Vector3(Math.sin(ang - side * (0.02 + rand() * 0.03)) * (r + (rand() - 0.5) * 0.05), TOP + 0.002, Math.cos(ang - side * (0.02 + rand() * 0.03)) * (r + (rand() - 0.5) * 0.05)),
+      ph: rand() * 6, bow: (rand() - 0.5) * 0.5, tw: (rand() - 0.5) * 4, lf: 2 + rand() * 4, delay: rand() * 0.25,
+      ...extra,
+    };
+    strings.push(st);
+    return st;
+  };
+  layout.forEach(([ang, r, kind]) => {
+    if (kind !== "fork") return addStrand(ang, r, kind);
+    // rozdvojené: dvě tenká vlákna se společným tlustým kořenem na pizze, konce na dílku od sebe
+    const base = addStrand(ang, r, "rope", { neck: 0.7, sag: 0.5, w: 0.03 });
+    [-1, 1].forEach((k) => {
+      const t2 = addStrand(ang, r, "thread", { w: 0.011, sag: 0.35 + rand() * 0.3 });
+      t2.p.copy(base.p).lerp(base.q, 0.0); // stejný kořen
+      t2.q.copy(base.q).add(new THREE.Vector3(Math.cos(ang) * k * 0.05, 0, -Math.sin(ang) * k * 0.05));
+      t2.fork = true;
+    });
+    base.stub = true; // kořen dosahuje jen do třetiny délky, dál pokračují tenká vlákna
+  });
+
+  // dřevěné prkénko pod pizzou
+  const woodTex = canvasTex(512, 512, (c, w, h) => {
+    c.fillStyle = "#8a5a32"; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) {
+      const y0 = rand() * h, amp = 3 + rand() * 8, f = 0.008 + rand() * 0.01, ph = rand() * 6;
+      c.strokeStyle = `rgba(${rand() < 0.5 ? "60,35,15" : "190,140,90"},${0.1 + rand() * 0.2})`;
+      c.lineWidth = 0.6 + rand() * 2.5;
+      c.beginPath();
+      for (let x = 0; x <= w; x += 8) c.lineTo(x, y0 + Math.sin(x * f + ph) * amp);
+      c.stroke();
+    }
+  });
+  const board = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.34, 0.08, 72), [mat("#6e4526", { roughness: 0.7 }), mat("#ffffff", { map: woodTex, roughness: 0.6, clearcoat: 0.3 }), mat("#6e4526")]);
+  board.position.y = -0.05;
+  root.add(board);
+  root.add(softShadow(3.4, -0.1));
   root.rotation.x = 0.12;
+  root.position.y = -0.22; // místo nahoře pro zvednutý dílek
 
   const dir = new THREE.Vector3(Math.sin(CUT / 2), 0, Math.cos(CUT / 2));
+  const tiltAxis = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize(); // kůrka nahoru, špička dolů
+  const P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), C = new THREE.Vector3(), P = new THREE.Vector3(), T = new THREE.Vector3(), Nn = new THREE.Vector3(), Bn = new THREE.Vector3(), ref = new THREE.Vector3();
+  // jedno vlákno: kvadratická křivka, která se prověsí dolů; průřez se uprostřed ztenčí
+  const C2 = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  function strand(st, e, t) {
+    P0.copy(st.p);
+    P1.copy(st.q).applyMatrix4(slice.matrix);
+    if (st.stub) P1.lerp(P0, 0.62); // kořen rozdvojeného vlákna
+    const len = P0.distanceTo(P1);
+    // dvě řídicí body: vlákno se prověsí dolů, vyboulí ven a každé trochu jinak do strany; pomalu se pohupuje
+    side.subVectors(P1, P0).cross(up).normalize();
+    const sway = Math.sin(t * 1.6 + st.ph) * 0.015 * e;
+    C.lerpVectors(P0, P1, 0.33); C2.lerpVectors(P0, P1, 0.66);
+    [C, C2].forEach((c, i) => {
+      c.y -= len * 0.2 * st.sag * (i ? 0.8 : 1.1);
+      c.addScaledVector(dir, len * 0.1 * st.sag);
+      c.addScaledVector(side, len * st.bow * (i ? 0.6 : 1) + sway);
+    });
+    const thin = Math.max(0.25, 1 - len * (st.w < 0.015 ? 0.4 : 1)); // delší = tenčí, nitky se ztenčují míň
+    const pos = st.m.geometry.attributes.position, nor = st.m.geometry.attributes.normal;
+    for (let i = 0; i <= SEG; i++) {
+      const s = i / SEG, u = 1 - s;
+      // kubická Bézierova křivka
+      P.set(0, 0, 0).addScaledVector(P0, u * u * u).addScaledVector(C, 3 * u * u * s).addScaledVector(C2, 3 * u * s * s).addScaledVector(P1, s * s * s);
+      T.set(0, 0, 0).addScaledVector(C.clone().sub(P0), 3 * u * u).addScaledVector(C2.clone().sub(C), 6 * u * s).addScaledVector(P1.clone().sub(C2), 3 * s * s).normalize();
+      ref.set(0, 1, 0); if (Math.abs(T.y) > 0.9) ref.set(1, 0, 0);
+      Nn.crossVectors(T, ref).normalize(); Bn.crossVectors(T, Nn);
+      // průřez: zúžení v místě „neck“, tlusté u úchytů, hrbolky po délce, na konci rozdvojeného kořene do špičky
+      const d = s < st.neck ? (st.neck - s) / st.neck : (s - st.neck) / (1 - st.neck);
+      let r = st.w * (thin * 0.55 + Math.pow(d, 2.5) * 0.9) * (1 + st.lump * Math.sin(s * st.lf * 6.28 + st.ph) * (1 - Math.pow(d, 4)));
+      if (st.stub) r *= 1 - Math.pow(s, 3) * 0.7;
+      if (st.fork) r *= 0.6 + 0.4 * Math.min(1, s * 3);
+      const tw = st.tw * s;
+      for (let k = 0; k < RAD; k++) {
+        const ang = k / RAD * Math.PI * 2 + tw, cx = Math.cos(ang), cy = Math.sin(ang) * st.fl;
+        const j = i * RAD + k;
+        pos.setXYZ(j, P.x + (Nn.x * cx + Bn.x * cy) * r, P.y + (Nn.y * cx + Bn.y * cy) * r, P.z + (Nn.z * cx + Bn.z * cy) * r);
+        const ny = Math.sin(ang) / st.fl;
+        nor.setXYZ(j, Nn.x * Math.cos(ang) + Bn.x * ny, Nn.y * Math.cos(ang) + Bn.y * ny, Nn.z * Math.cos(ang) + Bn.z * ny);
+      }
+    }
+    pos.needsUpdate = nor.needsUpdate = true;
+  }
   return {
-    root, cam: [0, 2.9, 3.9],
+    root, cam: [0, 3.6, 5.3],
     update(t, dt, act) {
       root.rotation.y = t * 0.25;
-      // výseč se vysune a zvedne, jako by si ji někdo bral
-      slice.position.copy(dir).multiplyScalar(act * 0.45);
-      slice.position.y = act * 0.32 + Math.sin(t * 3) * 0.02 * act;
-      slice.rotation.x = act * 0.18;
+      // dílek se zvedne nahoru za kůrku (jako když si ho bereš rukou) a lehce se pohupuje
+      const e = act * act * (3 - 2 * act);
+      slice.position.copy(dir).multiplyScalar(e * 0.1);
+      slice.position.y = e * 0.55 + Math.sin(t * 2.4) * 0.02 * e;
+      slice.quaternion.setFromAxisAngle(tiltAxis, e * 0.38);
+      slice.updateMatrix();
+      strings.forEach((st) => {
+        st.m.visible = e > 0.02 + st.delay * 0.5; // některá se „odlepí“ až o kousek později
+        if (st.m.visible) strand(st, e, t);
+      });
     },
   };
 }
@@ -637,7 +854,21 @@ async function init() {
   }
 
   // velikost: všechny modely jsou stejně velké, renderer má velikost jednoho
-  let px = 0;
+  let px = 0, edge = null;
+  // maska okrajů: stíny pod modely jsou širší než plátno, tak se u kraje plynule ztratí místo ostrého řezu
+  function makeEdge(size) {
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const g = c.getContext("2d"), f = size * 0.14;
+    const img = g.createImageData(size, size);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const e = (v) => Math.min(1, v / f);
+      const a = e(x) * e(size - 1 - x) * e(y) * e(size - 1 - y);
+      img.data[(y * size + x) * 4 + 3] = Math.round(255 * a * a * (3 - 2 * a));
+    }
+    g.putImageData(img, 0, 0);
+    return c;
+  }
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const size = Math.round(boxes[0].clientWidth * dpr);
@@ -645,12 +876,18 @@ async function init() {
     px = size;
     renderer.setPixelRatio(1);
     renderer.setSize(size, size, false);
+    edge = makeEdge(size);
     views.forEach((v) => { v.canvas.width = v.canvas.height = size; draw(v); });
   }
   function draw(v) {
     renderer.render(v.scene, v.camera);
     v.ctx.clearRect(0, 0, px, px);
     v.ctx.drawImage(renderer.domElement, 0, 0);
+    if (edge) {
+      v.ctx.globalCompositeOperation = "destination-in";
+      v.ctx.drawImage(edge, 0, 0);
+      v.ctx.globalCompositeOperation = "source-over";
+    }
   }
 
   let running = false;

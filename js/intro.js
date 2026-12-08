@@ -172,7 +172,7 @@
       // se zvukem: počkáme, až prohlížeč zvuk opravdu pustí, a zahrajeme úvodní akord
       const ready = withSound
         ? snd.set(true, true, true).then(() => play("enter"))
-        : (snd.set(false, false), Promise.resolve()); // „bez zvuku“ jen pro tuto návštěvu
+        : (snd.set(false, false), snd.setMusic?.(false, false), Promise.resolve()); // „bez zvuku“ (i bez hudby) jen pro tuto návštěvu
       const fade = gate.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.92)" }], { duration: 260, easing: "ease-in", fill: "forwards" }).finished;
       // logo vyletí, až doznívá úvodní akord (max. 1 s čekání na zvuk)
       Promise.all([fade, Promise.race([ready, wait(1000)])]).then(() => wait(withSound ? 220 : 0)).then(() => { gate.remove(); resolve(); });

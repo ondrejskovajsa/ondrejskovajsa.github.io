@@ -217,6 +217,15 @@ p { margin: 0; }
 .snd[aria-pressed="false"] .snd-on { display: none; }
 .snd[aria-pressed="false"] .snd-off { display: inline; }
 .snd[aria-pressed="true"] { color: var(--text); }
+/* hudba: vlnka, která se při hraní hýbe, vypnutá = pomlčka */
+.mus {
+  display: grid; place-items: center; width: 46px; height: 38px; padding: 0;
+  color: var(--muted); background: none; border: 1px solid transparent; border-radius: 9px; cursor: pointer;
+  transition: color .2s ease, background .2s ease;
+}
+.mus:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+.mus[aria-pressed="true"] { color: var(--text); }
+.mus canvas { width: 30px; height: 20px; display: block; }
 .nav .nav-gh {
   display: inline-flex; align-items: center; gap: 8px; color: var(--text);
   border: 1px solid var(--line-2); margin-left: 6px;
