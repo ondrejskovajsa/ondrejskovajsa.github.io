@@ -27,9 +27,9 @@
   const snd = window.zvuk;
   const play = (name, opts) => snd?.play(name, opts);
 
-  // Brána je potřeba, jen když prohlížeč zvuk zatím nepustí
+  // Brána „Vstoupit / bez zvuku“ se ukáže při každém načtení, ať si člověk vybere
   const gate = intro.querySelector(".intro-gate");
-  const needGate = !!snd && !snd.tryStart();
+  const needGate = !!snd;
   let gating = false, choose = null, gateDone = 0;
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -43,11 +43,13 @@
   ctx.fillRect(0, 0, W, H);
   intro.style.background = "transparent";
 
-  // Během brány: kliknutí kamkoli = vstoupit se zvukem, Esc = bez zvuku. Potom kliknutí / klávesa úvod přeskočí.
+  // Během brány: tlačítko Vstoupit / Enter = se zvukem, „bez zvuku“ / Esc = bez zvuku. Potom kliknutí / klávesa úvod přeskočí.
   const onClick = (e) => {
     // klik / klávesa, která bránu potvrdila, nesmí hned intro přeskočit
     if (!gating) { if (performance.now() - gateDone > 500) finish(); return; }
-    choose(!e.target.closest(".intro-mute"));
+    // jen samotná tlačítka, klik vedle nic nevybere (dřív se kvůli tomu omylem zapnul zvuk)
+    if (e.target.closest(".intro-mute")) choose(false);
+    else if (e.target.closest(".intro-enter")) choose(true);
   };
   const onKey = (e) => {
     if (!gating) { if (performance.now() - gateDone > 500) finish(); return; }
@@ -76,9 +78,11 @@
     const core = btn.querySelector(".enter-core");
     const magnet = (e) => {
       if (!gating || e.pointerType === "touch") return;
+      // nad „bez zvuku“ se tlačítko nepřitahuje, jinak by na něj vjelo
+      if (e.target.closest(".intro-mute")) { btn.style.setProperty("--mx", "0px"); btn.style.setProperty("--my", "0px"); return; }
       const r = btn.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      const k = Math.max(0, 1 - Math.hypot(dx, dy) / (r.width * 1.6));
+      const k = Math.max(0, 1 - Math.hypot(dx, dy) / (r.width * 1.1));
       btn.style.setProperty("--mx", `${(dx * .22 * k).toFixed(1)}px`);
       btn.style.setProperty("--my", `${(dy * .22 * k).toFixed(1)}px`);
     };

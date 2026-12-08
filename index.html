@@ -63,7 +63,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=14">
+  <link rel="stylesheet" href="css/style.css?v=16">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
   </script>
@@ -162,73 +162,103 @@
           <p>Aplikace a weby, na kterých jsem pracoval. Kód postupně přidávám na <a href="https://github.com/ondrejskovajsa" target="_blank" rel="noopener">GitHub</a>.</p>
         </div>
 
-        <div class="cards">
-          <a class="card" href="projekty/forno/" style="--c:94,234,160">
-            <div class="card-glow" aria-hidden="true"></div>
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity=".16"/><circle cx="12" cy="12" r="6.6"/><path d="M12 5.4v13.2M6.3 8.7l11.4 6.6M6.3 15.3l11.4-6.6" stroke-width="1.1" stroke-opacity=".55"/><circle cx="9.6" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="10.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="15.6" r="1.1" fill="currentColor" stroke="none"/></svg>
-            </div>
-            <h3>Pizzerie Forno</h3>
-            <p class="card-url">forno · ukázkový web</p>
-            <p class="card-text">Web pizzerie s&nbsp;online objednávkou: mapa zón rozvozu, konfigurátor pizzy, košík, platba a&nbsp;3D model na stránce.</p>
-            <p class="card-stack">HTML · GSAP · Leaflet · Three.js <span class="card-go">Otevřít →</span></p>
-          </a>
+        <ol class="works">
+          <li class="wk" style="--c:94,234,160">
+            <a class="wk-link" href="projekty/forno/">
+              <div class="wk-head" aria-hidden="true">
+                <span class="wk-num">01</span>
+                <div class="wk-model" data-model="pizza"><canvas></canvas></div>
+              </div>
+              <div class="wk-body">
+                <h3>Pizzerie Forno</h3>
+                <p class="wk-url">forno · ukázkový web</p>
+                <p class="wk-text">Web pizzerie s&nbsp;online objednávkou: mapa zón rozvozu, konfigurátor pizzy, košík, platba a&nbsp;3D model na stránce.</p>
+                <p class="wk-stack">HTML · GSAP · Leaflet · Three.js</p>
+                <span class="wk-go">Otevřít <i>→</i></span>
+              </div>
+            </a>
+          </li>
 
-          <a class="card" href="https://faktury.ondrejskovajsa.cz/" style="--c:139,124,255">
-            <div class="card-glow" aria-hidden="true"></div>
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.8h9.6L19 7.2v14H5Z" fill="currentColor" fill-opacity=".16"/><path d="M14.4 2.8v4.6H19"/><path d="M8 11h6.5M8 14h4"/><rect x="12.6" y="15.6" width="4" height="4" rx=".6"/><path d="M14 17h1.2v1.2" stroke-width="1.1"/></svg>
-            </div>
-            <h3>Faktury</h3>
-            <p class="card-url">faktury.ondrejskovajsa.cz</p>
-            <p class="card-text">Vystavení faktury za minutu: QR platba, doplnění firmy z&nbsp;ARES podle IČO, plátce i&nbsp;neplátce DPH a&nbsp;tisk do PDF. Data zůstávají jen v&nbsp;prohlížeči.</p>
-            <p class="card-stack">JavaScript · ARES API · QR Platba <span class="card-go">Otevřít →</span></p>
-          </a>
+          <li class="wk" style="--c:139,124,255">
+            <a class="wk-link" href="https://faktury.ondrejskovajsa.cz/">
+              <div class="wk-head" aria-hidden="true">
+                <span class="wk-num">02</span>
+                <div class="wk-model" data-model="faktura"><canvas></canvas></div>
+              </div>
+              <div class="wk-body">
+                <h3>Faktury</h3>
+                <p class="wk-url">faktury.ondrejskovajsa.cz</p>
+                <p class="wk-text">Vystavení faktury za minutu: QR platba, doplnění firmy z&nbsp;ARES podle IČO, plátce i&nbsp;neplátce DPH a&nbsp;tisk do PDF. Data zůstávají jen v&nbsp;prohlížeči.</p>
+                <p class="wk-stack">JavaScript · ARES API · QR Platba</p>
+                <span class="wk-go">Otevřít <i>→</i></span>
+              </div>
+            </a>
+          </li>
 
-          <a class="card" href="https://prevodnik.ondrejskovajsa.cz/" style="--c:251,146,60">
-            <div class="card-glow" aria-hidden="true"></div>
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5h7l3 3V13H4z" fill="currentColor" fill-opacity=".16"/><path d="M11 3.5v3h3"/><path d="M10 17.5h10v3H10z" fill="currentColor" fill-opacity=".16"/><path d="M17 8.5h2.5V14m-2 -2 2 2 2-2"/></svg>
-            </div>
-            <h3>Převodník souborů</h3>
-            <p class="card-url">prevodnik.ondrejskovajsa.cz</p>
-            <p class="card-text">Fotky z&nbsp;iPhonu (HEIC) na JPG, PDF na obrázky, obrázky do PDF, video na MP3 nebo CSV na JSON. Převádí přímo v&nbsp;prohlížeči, soubory se nikam neodesílají.</p>
-            <p class="card-stack">JavaScript · pdf.js · WebAssembly <span class="card-go">Otevřít →</span></p>
-          </a>
+          <li class="wk" style="--c:251,146,60">
+            <a class="wk-link" href="https://prevodnik.ondrejskovajsa.cz/">
+              <div class="wk-head" aria-hidden="true">
+                <span class="wk-num">03</span>
+                <div class="wk-model" data-model="prevod"><canvas></canvas></div>
+              </div>
+              <div class="wk-body">
+                <h3>Převodník souborů</h3>
+                <p class="wk-url">prevodnik.ondrejskovajsa.cz</p>
+                <p class="wk-text">Fotky z&nbsp;iPhonu (HEIC) na JPG, PDF na obrázky, obrázky do PDF, video na MP3 nebo CSV na JSON. Převádí přímo v&nbsp;prohlížeči, soubory se nikam neodesílají.</p>
+                <p class="wk-stack">JavaScript · pdf.js · WebAssembly</p>
+                <span class="wk-go">Otevřít <i>→</i></span>
+              </div>
+            </a>
+          </li>
 
-          <a class="card" href="https://paleta.ondrejskovajsa.cz/" style="--c:56,189,248">
-            <div class="card-glow" aria-hidden="true"></div>
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5a9.5 9.5 0 0 0 0 19c1.1 0 1.9-.85 1.9-1.9 0-.5-.2-.95-.5-1.27-.3-.36-.48-.8-.48-1.28 0-1.05.85-1.9 1.9-1.9h2.25A5.4 5.4 0 0 0 21.5 9.8c0-4.03-4.25-7.3-9.5-7.3Z" fill="currentColor" fill-opacity=".16"/><circle cx="7" cy="12" r="1.55" fill="currentColor" stroke="none"/><circle cx="8.6" cy="7.4" r="1.55" fill="currentColor" stroke="none"/><circle cx="13.2" cy="6" r="1.55" fill="currentColor" stroke="none"/><circle cx="17.2" cy="9.2" r="1.55" fill="currentColor" stroke="none"/></svg>
-            </div>
-            <h3>Paleta</h3>
-            <p class="card-url">paleta.ondrejskovajsa.cz</p>
-            <p class="card-text">Nahrajete fotku a&nbsp;dostanete z&nbsp;ní barevnou paletu pro web – s&nbsp;kontrolou kontrastu textu a&nbsp;exportem do CSS proměnných.</p>
-            <p class="card-stack">JavaScript · Canvas API · OKLab <span class="card-go">Otevřít →</span></p>
-          </a>
+          <li class="wk" style="--c:56,189,248">
+            <a class="wk-link" href="https://paleta.ondrejskovajsa.cz/">
+              <div class="wk-head" aria-hidden="true">
+                <span class="wk-num">04</span>
+                <div class="wk-model" data-model="paleta"><canvas></canvas></div>
+              </div>
+              <div class="wk-body">
+                <h3>Paleta</h3>
+                <p class="wk-url">paleta.ondrejskovajsa.cz</p>
+                <p class="wk-text">Nahrajete fotku a&nbsp;dostanete z&nbsp;ní barevnou paletu pro web – s&nbsp;kontrolou kontrastu textu a&nbsp;exportem do CSS proměnných.</p>
+                <p class="wk-stack">JavaScript · Canvas API · OKLab</p>
+                <span class="wk-go">Otevřít <i>→</i></span>
+              </div>
+            </a>
+          </li>
 
-          <a class="card" href="https://kostky.ondrejskovajsa.cz/" style="--c:244,114,182">
-            <div class="card-glow" aria-hidden="true"></div>
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(16 16.6 7.4)"><rect x="12.3" y="3.1" width="8.6" height="8.6" rx="2"/><circle cx="14.7" cy="5.5" r=".85" fill="currentColor" stroke="none"/><circle cx="18.5" cy="9.3" r=".85" fill="currentColor" stroke="none"/></g><rect x="2.6" y="9.6" width="11" height="11" rx="2.4" fill="currentColor" fill-opacity=".16"/><circle cx="5.6" cy="12.6" r="1" fill="currentColor" stroke="none"/><circle cx="8.1" cy="15.1" r="1" fill="currentColor" stroke="none"/><circle cx="10.6" cy="17.6" r="1" fill="currentColor" stroke="none"/></svg>
-            </div>
-            <h3>Kostky</h3>
-            <p class="card-url">kostky.ondrejskovajsa.cz</p>
-            <p class="card-text">Kostková hra Desítka pro dva až šest hráčů v&nbsp;prohlížeči. Hod kostkami ve 3D s&nbsp;fyzikou, telefon koluje mezi hráči.</p>
-            <p class="card-stack">Three.js · cannon-es <span class="card-go">Otevřít →</span></p>
-          </a>
+          <li class="wk" style="--c:244,114,182">
+            <a class="wk-link" href="https://kostky.ondrejskovajsa.cz/">
+              <div class="wk-head" aria-hidden="true">
+                <span class="wk-num">05</span>
+                <div class="wk-model" data-model="kostky"><canvas></canvas></div>
+              </div>
+              <div class="wk-body">
+                <h3>Kostky</h3>
+                <p class="wk-url">kostky.ondrejskovajsa.cz</p>
+                <p class="wk-text">Kostková hra Desítka pro dva až šest hráčů v&nbsp;prohlížeči. Hod kostkami ve 3D s&nbsp;fyzikou, telefon koluje mezi hráči.</p>
+                <p class="wk-stack">Three.js · cannon-es</p>
+                <span class="wk-go">Otevřít <i>→</i></span>
+              </div>
+            </a>
+          </li>
 
-          <a class="card" href="https://orezavac.ondrejskovajsa.cz/" style="--c:94,234,160">
-            <div class="card-glow" aria-hidden="true"></div>
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" fill="currentColor" fill-opacity=".16" stroke="none"/><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/><path d="m8.6 15.4 2.6-3 1.9 1.9 1.3-1.3 1.9 2.4"/><circle cx="14.4" cy="9.6" r="1"/></svg>
-            </div>
-            <h3>Ořezávač</h3>
-            <p class="card-url">orezavac.ondrejskovajsa.cz</p>
-            <p class="card-text">Zmenší a&nbsp;ořízne fotky pro web a&nbsp;sociální sítě na přesné rozměry. Uloží je jako WebP, AVIF nebo JPEG, vše přímo v&nbsp;prohlížeči, nic se nikam neposílá.</p>
-            <p class="card-stack">JavaScript · Canvas API · WebAssembly <span class="card-go">Otevřít →</span></p>
-          </a>
-        </div>
+          <li class="wk" style="--c:94,234,160">
+            <a class="wk-link" href="https://orezavac.ondrejskovajsa.cz/">
+              <div class="wk-head" aria-hidden="true">
+                <span class="wk-num">06</span>
+                <div class="wk-model" data-model="orez"><canvas></canvas></div>
+              </div>
+              <div class="wk-body">
+                <h3>Ořezávač</h3>
+                <p class="wk-url">orezavac.ondrejskovajsa.cz</p>
+                <p class="wk-text">Zmenší a&nbsp;ořízne fotky pro web a&nbsp;sociální sítě na přesné rozměry. Uloží je jako WebP, AVIF nebo JPEG, vše přímo v&nbsp;prohlížeči, nic se nikam neposílá.</p>
+                <p class="wk-stack">JavaScript · Canvas API · WebAssembly</p>
+                <span class="wk-go">Otevřít <i>→</i></span>
+              </div>
+            </a>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -300,8 +330,9 @@
   </footer>
 
   <script src="js/zvuk.js?v=4" defer></script>
-  <script src="js/intro.js?v=5" defer></script>
-  <script src="js/main.js?v=4" defer></script>
+  <script src="js/intro.js?v=6" defer></script>
+  <script src="js/main.js?v=5" defer></script>
+  <script src="js/modely.js?v=1" type="module"></script>
   <script type="module">
   // 3D klávesy mechanické klávesnice. Reagují na myš (najetí, kliknutí) i na skutečné psaní.
   import * as THREE from "three";

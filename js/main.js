@@ -1,4 +1,4 @@
-// Drobnosti stránky: rok v patičce, stín hlavičky, objevování sekcí, 3D náklon karet, kopírování e-mailu, zvuky
+// Drobnosti stránky: rok v patičce, stín hlavičky, objevování sekcí, kopírování e-mailu, zvuky
 document.documentElement.classList.add("js");
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -12,15 +12,12 @@ window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
 // Plynulé objevení nadpisů, karet a textů při posouvání
-const revealEls = document.querySelectorAll(".sec-head, .card, .about-in > *, .contact h2, .contact-lead, .mail-row, .links");
+const revealEls = document.querySelectorAll(".sec-head, .wk, .about-in > *, .contact h2, .contact-lead, .mail-row, .links");
 revealEls.forEach((el) => el.classList.add("reveal"));
 if ("IntersectionObserver" in window && !reduceMotion) {
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
-      // Karty vedle sebe naskakují s malým zpožděním
-      const i = [...e.target.parentElement.children].indexOf(e.target);
-      e.target.style.transitionDelay = e.target.classList.contains("card") ? `${(i % 3) * 80}ms` : "";
       e.target.classList.add("in");
       if (e.target.classList.contains("sec-head")) window.zvuk?.play("reveal");
       io.unobserve(e.target);
@@ -29,22 +26,6 @@ if ("IntersectionObserver" in window && !reduceMotion) {
   revealEls.forEach((el) => io.observe(el));
 } else {
   revealEls.forEach((el) => el.classList.add("in"));
-}
-
-// Karty projektů: jemný 3D náklon a světlo pod kurzorem
-if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
-  document.querySelectorAll(".card").forEach((card) => {
-    card.addEventListener("pointermove", (e) => {
-      const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width;
-      const y = (e.clientY - r.top) / r.height;
-      card.style.setProperty("--mx", `${x * 100}%`);
-      card.style.setProperty("--my", `${y * 100}%`);
-      card.style.transitionDelay = "0ms";
-      card.style.transform = `rotateX(${(0.5 - y) * 7}deg) rotateY(${(x - 0.5) * 9}deg) translateZ(0)`;
-    });
-    card.addEventListener("pointerleave", () => { card.style.transform = ""; });
-  });
 }
 
 // Kopírování e-mailu
@@ -77,7 +58,7 @@ if (zvuk && sndBtn) {
 
   // Najetí myší: jemné ťuknutí, každý typ prvku trochu jinak vysoko
   const HOVER = [
-    [".card", 0.8],
+    [".wk-link", 0.8],
     [".tech li", 1.25],
     [".nav a, .snd, .logo", 1.1],
     [".btn, .copy, .keys-sound, .links a, .mail, .sec-head a", 1],
