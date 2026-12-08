@@ -3,20 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ondřej Skovajsa – vývojář</title>
-  <meta name="description" content="Ondřej Skovajsa">
+  <title>Ondřej Skovajsa – webový vývojář | weby, aplikace a nástroje</title>
+  <meta name="description" content="Ondřej Skovajsa, webový vývojář z Česka. Tvořím weby pro firmy, webové aplikace a praktické nástroje: fakturace s QR platbou, paleta barev z fotky, ořez fotek pro sociální sítě a další.">
   <meta name="author" content="Ondřej Skovajsa">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://ondrejskovajsa.cz/">
+  <link rel="me" href="https://github.com/ondrejskovajsa">
+  <link rel="me" href="https://www.instagram.com/skovajsa.ondra/">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:site_name" content="Ondřej Skovajsa">
   <meta property="og:url" content="https://ondrejskovajsa.cz/">
-  <meta property="og:title" content="Ondřej Skovajsa">
-  <meta property="og:description" content="Webové aplikace, desktopové nástroje a weby pro firmy.">
+  <meta property="og:title" content="Ondřej Skovajsa – webový vývojář">
+  <meta property="og:description" content="Weby pro firmy, webové aplikace a praktické nástroje, které lidi opravdu používají.">
+  <meta property="og:image" content="https://ondrejskovajsa.cz/assets/og/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ondřej Skovajsa – weby, webové aplikace a nástroje">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://ondrejskovajsa.cz/#ja",
+        "name": "Ondřej Skovajsa",
+        "url": "https://ondrejskovajsa.cz/",
+        "image": "https://ondrejskovajsa.cz/assets/og/og.png",
+        "jobTitle": "Webový vývojář",
+        "email": "mailto:skovajsa.ondra@seznam.cz",
+        "knowsAbout": ["Tvorba webů", "Webové aplikace", "JavaScript", "TypeScript", "Node.js", "Three.js", "Electron"],
+        "sameAs": ["https://github.com/ondrejskovajsa", "https://www.instagram.com/skovajsa.ondra/"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://ondrejskovajsa.cz/#web",
+        "url": "https://ondrejskovajsa.cz/",
+        "name": "Ondřej Skovajsa",
+        "inLanguage": "cs",
+        "publisher": { "@id": "https://ondrejskovajsa.cz/#ja" }
+      },
+      {
+        "@type": "ItemList",
+        "name": "Projekty",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "item": { "@type": "WebApplication", "name": "Faktury", "url": "https://faktury.ondrejskovajsa.cz/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CZK" }, "author": { "@id": "https://ondrejskovajsa.cz/#ja" } } },
+          { "@type": "ListItem", "position": 2, "item": { "@type": "WebApplication", "name": "Paleta", "url": "https://paleta.ondrejskovajsa.cz/", "applicationCategory": "DesignApplication", "operatingSystem": "Web", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CZK" }, "author": { "@id": "https://ondrejskovajsa.cz/#ja" } } },
+          { "@type": "ListItem", "position": 3, "item": { "@type": "WebApplication", "name": "Ořezávač", "url": "https://orezavac.ondrejskovajsa.cz/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CZK" }, "author": { "@id": "https://ondrejskovajsa.cz/#ja" } } },
+          { "@type": "ListItem", "position": 4, "item": { "@type": "VideoGame", "name": "Kostky", "url": "https://kostky.ondrejskovajsa.cz/", "gamePlatform": "Web", "author": { "@id": "https://ondrejskovajsa.cz/#ja" } } }
+        ]
+      }
+    ]
+  }
+  </script>
   <meta name="theme-color" content="#0b0b0c">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
   </script>
@@ -122,16 +168,16 @@
             <p class="card-stack">HTML · GSAP · Leaflet · Three.js <span class="card-go">Otevřít →</span></p>
           </a>
 
-          <article class="card" style="--c:139,124,255">
+          <a class="card" href="https://faktury.ondrejskovajsa.cz/" style="--c:139,124,255">
             <div class="card-glow" aria-hidden="true"></div>
             <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.2 12 2l3 2.2"/><rect x="5" y="4.2" width="14" height="13.6" rx="3" fill="currentColor" fill-opacity=".16"/><rect x="7.6" y="6.8" width="8.8" height="4.6" rx="1"/><circle cx="8.8" cy="14.6" r=".9" fill="currentColor" stroke="none"/><circle cx="15.2" cy="14.6" r=".9" fill="currentColor" stroke="none"/><path d="m8 17.8-2 3.2m10-3.2 2 3.2M7 21h10"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.8h9.6L19 7.2v14H5Z" fill="currentColor" fill-opacity=".16"/><path d="M14.4 2.8v4.6H19"/><path d="M8 11h6.5M8 14h4"/><rect x="12.6" y="15.6" width="4" height="4" rx=".6"/><path d="M14 17h1.2v1.2" stroke-width="1.1"/></svg>
             </div>
-            <h3>Odjezdy</h3>
-            <p class="card-url">odjezdy.ondrejskovajsa.cz</p>
-            <p class="card-text">Tabule odjezdů MHD pro jednu zastávku na celou obrazovku. Hodí se na starý tablet u&nbsp;dveří nebo na monitor v&nbsp;kanceláři.</p>
-            <p class="card-stack">JavaScript · GTFS · PWA</p>
-          </article>
+            <h3>Faktury</h3>
+            <p class="card-url">faktury.ondrejskovajsa.cz</p>
+            <p class="card-text">Vystavení faktury za minutu: QR platba, doplnění firmy z&nbsp;ARES podle IČO, plátce i&nbsp;neplátce DPH a&nbsp;tisk do PDF. Data zůstávají jen v&nbsp;prohlížeči.</p>
+            <p class="card-stack">JavaScript · ARES API · QR Platba <span class="card-go">Otevřít →</span></p>
+          </a>
 
           <article class="card" style="--c:250,204,21">
             <div class="card-glow" aria-hidden="true"></div>
@@ -227,6 +273,7 @@
         </div>
         <ul class="links">
           <li><a href="https://github.com/ondrejskovajsa" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://www.instagram.com/skovajsa.ondra/" target="_blank" rel="noopener me">Instagram <span aria-hidden="true">↗</span></a></li>
           <li><a href="mailto:skovajsa.ondra@seznam.cz">E-mail <span aria-hidden="true">↗</span></a></li>
         </ul>
       </div>
@@ -236,7 +283,13 @@
   <footer class="foot">
     <div class="wrap foot-in">
       <p>© <span id="year">2026</span> Ondřej Skovajsa</p>
-      <p class="foot-url">ondrejskovajsa.cz</p>
+      <p class="foot-social">
+        <a class="foot-ig" href="https://www.instagram.com/skovajsa.ondra/" target="_blank" rel="noopener me" aria-label="Instagram @skovajsa.ondra">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+          @skovajsa.ondra
+        </a>
+        <span class="foot-url">ondrejskovajsa.cz</span>
+      </p>
     </div>
   </footer>
 

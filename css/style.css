@@ -350,3 +350,8 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
   .keys-sound { top: 0; right: 0; }
   .foot-in { flex-direction: column; gap: 4px; }
 }
+
+/* patička: Instagram */
+.foot-social { display: flex; align-items: center; gap: 18px; margin: 0; flex-wrap: wrap; }
+.foot-ig { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); text-decoration: none; transition: color .2s; }
+.foot-ig:hover, .foot-ig:focus-visible { color: var(--text); }
