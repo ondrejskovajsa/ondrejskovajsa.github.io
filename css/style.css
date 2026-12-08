@@ -391,10 +391,6 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
 .edge-top { top: 68px; }
 .edge-bot { bottom: 0; }
 .edge i { position: absolute; inset: 0; }
-/* deformace po pixelech (Chrome/Edge): SVG filtr nastaví js/okraje.js */
-.edge-warp { position: absolute; left: 0; right: 0; display: block; text-decoration: none; }
-.edge-top .edge-warp { top: 0; }
-.edge-bot .edge-warp { bottom: 0; }
 /* pět vrstev: každá silnější vrstva pokrývá jen užší pás u samotného kraje */
 .edge i:nth-of-type(1) { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
 .edge i:nth-of-type(2) { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
