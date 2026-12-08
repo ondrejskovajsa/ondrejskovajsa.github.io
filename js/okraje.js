@@ -1,5 +1,5 @@
-// Okraje obrazovky: obsah, který dojede k hornímu okraji, rozmazaně odjede doleva;
-// obsah, který vjíždí zespodu, přijede rozmazaně zleva a zaostří se.
+// Okraje obrazovky: obsah, který dojede k hornímu okraji, rozmazaně odjede doprava;
+// obsah, který vjíždí zespodu, přijede rozmazaně zprava a zaostří se.
 // Rozmazání je jen vodorovné (jako při rychlém pohybu) s lehkým barevným rozdvojením.
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -54,7 +54,7 @@
       let s = Math.min(1, Math.max(0, 1 - d / band));
       if (s <= 0.001) { clear(el); return; }
       s = s * s * (3 - 2 * s);
-      el.style.translate = `${(-s * dist).toFixed(1)}px 0`;
+      el.style.translate = `${(s * dist).toFixed(1)}px 0`;
       const k = Math.round(s * LEVELS);
       el.style.filter = k ? `url(#pohyb-${k})` : "";
       // prvek, který ještě čeká na animaci objevení, nechá průhlednost na ní
