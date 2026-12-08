@@ -402,40 +402,51 @@ function kostky() {
 }
 
 function orez() {
+  // fotka, ze které při najetí zmizí pozadí: zůstane jen postava na průhledné šachovnici
   const root = new THREE.Group();
   const W = 1.9, H = 1.3;
-  const photoTex = canvasTex(512, 350, (g, w, h) => {
+  const bgTex = canvasTex(512, 350, (g, w, h) => {
     const sky = g.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, "#2b3d8f"); sky.addColorStop(0.55, "#e0739a"); sky.addColorStop(1, "#ffb36b");
     g.fillStyle = sky; g.fillRect(0, 0, w, h);
-    g.fillStyle = "#ffe6a6"; g.beginPath(); g.arc(w * 0.66, h * 0.5, 46, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#ffe6a6"; g.beginPath(); g.arc(w * 0.8, h * 0.36, 34, 0, Math.PI * 2); g.fill();
     g.fillStyle = "#3b2a5c";
     g.beginPath(); g.moveTo(0, h); g.lineTo(0, h * 0.62); g.lineTo(w * 0.22, h * 0.42); g.lineTo(w * 0.42, h * 0.66); g.lineTo(w * 0.58, h * 0.5); g.lineTo(w * 0.8, h * 0.7); g.lineTo(w, h * 0.55); g.lineTo(w, h); g.fill();
     g.fillStyle = "#1f1736";
     g.beginPath(); g.moveTo(0, h); g.lineTo(0, h * 0.8); g.lineTo(w * 0.3, h * 0.7); g.lineTo(w * 0.55, h * 0.85); g.lineTo(w * 0.8, h * 0.74); g.lineTo(w, h * 0.82); g.lineTo(w, h); g.fill();
   });
+  const checkTex = canvasTex(384, 264, (g, w, h) => {
+    const n = 24;
+    for (let y = 0; y < h; y += n) for (let x = 0; x < w; x += n) {
+      g.fillStyle = ((x + y) / n) % 2 ? "#d9d9de" : "#f4f4f6"; g.fillRect(x, y, n, n);
+    }
+  });
+  // postava: hlava a ramena v mikině
+  const personTex = canvasTex(256, 300, (g, w, h) => {
+    const body = g.createLinearGradient(0, 150, 0, h);
+    body.addColorStop(0, "#5eeaa0"); body.addColorStop(1, "#2a9d68");
+    g.fillStyle = body;
+    g.beginPath(); g.moveTo(18, h); g.bezierCurveTo(18, 200, 60, 170, 128, 170); g.bezierCurveTo(196, 170, 238, 200, 238, h); g.fill();
+    g.fillStyle = "#e9b48a"; g.fillRect(108, 130, 40, 50);
+    g.beginPath(); g.ellipse(128, 100, 52, 62, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#3a2a22";
+    g.beginPath(); g.ellipse(128, 66, 56, 36, 0, Math.PI, Math.PI * 2); g.fill();
+    g.fillRect(72, 60, 112, 16);
+  });
   const frame = new THREE.Mesh(new RoundedBoxGeometry(W + 0.12, H + 0.12, 0.06, 3, 0.025), mat("#e9e7ee", { roughness: 0.6 }));
-  const photo = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: photoTex, toneMapped: false }));
-  photo.position.z = 0.032;
-  // ztmavení mimo výřez: čtyři pruhy, mění se s ořezem
-  const dimMat = new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.5, depthWrite: false });
-  const dims = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), dimMat); m.position.z = 0.036; return m; });
+  const check = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: checkTex, toneMapped: false }));
+  check.position.z = 0.031;
+  const bgMat = new THREE.MeshBasicMaterial({ map: bgTex, toneMapped: false, transparent: true });
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(W, H), bgMat);
+  bg.position.z = 0.033;
+  const person = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.92), new THREE.MeshBasicMaterial({ map: personTex, toneMapped: false, transparent: true }));
+  person.position.set(-0.2, -H / 2 + 0.46, 0.04);
+  // „skener“: zelená linka, která přejede přes fotku, když se pozadí maže
+  const scan = new THREE.Mesh(new THREE.PlaneGeometry(0.03, H + 0.06), new THREE.MeshBasicMaterial({ color: "#5eeaa0", toneMapped: false, transparent: true }));
+  scan.position.z = 0.05;
   const pic = new THREE.Group();
-  pic.add(frame, photo, ...dims);
-
-  // rohové značky ořezu
-  const markMat = mat("#5eeaa0", { emissive: "#5eeaa0", emissiveIntensity: 0.45, roughness: 0.35 });
-  const L = 0.36, T = 0.07;
-  function corner() {
-    const g = new THREE.Group();
-    const a = new THREE.Mesh(new RoundedBoxGeometry(L, T, T, 2, 0.02), markMat);
-    const b = new THREE.Mesh(new RoundedBoxGeometry(T, L, T, 2, 0.02), markMat);
-    a.position.x = L / 2 - T / 2; b.position.y = -L / 2 + T / 2;
-    g.add(a, b);
-    return g;
-  }
-  const corners = [0, 1, 2, 3].map((i) => { const c = corner(); c.rotation.z = -i * Math.PI / 2; c.position.z = 0.08; pic.add(c); return c; });
-  pic.rotation.x = -0.32;
+  pic.add(frame, check, bg, person, scan);
+  pic.rotation.x = -0.28;
   pic.position.y = 0.15;
   root.add(pic);
   root.add(softShadow(3.4, -0.75));
@@ -444,21 +455,14 @@ function orez() {
   return {
     root, cam: [0, 1.0, 5.0],
     update(t, dt, act) {
-      // výřez: v klidu jen dýchá, při najetí se stáhne na užší formát
-      const tgt = act * 0.6 + (reduceMotion ? 0 : (Math.sin(t * 1.2) * 0.5 + 0.5) * 0.12);
-      k = damp(k, tgt, 6, dt);
-      const hw = W / 2 - k * 0.55, hh = H / 2 - k * 0.12;
-      const cx = k * 0.05;
-      const pos = [[-hw + cx, hh], [hw + cx, hh], [hw + cx, -hh], [-hw + cx, -hh]];
-      corners.forEach((c, i) => c.position.set(pos[i][0], pos[i][1], 0.08));
-      // pruhy ztmavení kolem výřezu
-      const l = -hw + cx, r = hw + cx;
-      const set = (m, x0, x1, y0, y1) => { m.visible = x1 - x0 > 0.001 && y1 - y0 > 0.001; m.scale.set(Math.max(x1 - x0, 0.001), Math.max(y1 - y0, 0.001), 1); m.position.x = (x0 + x1) / 2; m.position.y = (y0 + y1) / 2; };
-      set(dims[0], -W / 2, l, -H / 2, H / 2);
-      set(dims[1], r, W / 2, -H / 2, H / 2);
-      set(dims[2], l, r, hh, H / 2);
-      set(dims[3], l, r, -H / 2, -hh);
-      dimMat.opacity = 0.25 + act * 0.35;
+      // v klidu se pozadí občas samo „odstraní“ a vrátí, při najetí zmizí a zůstane pryč
+      const idle = reduceMotion ? 0 : clamp01(Math.sin(t * 0.7) * 2.2 - 1.2);
+      k = damp(k, Math.max(act, idle), 4, dt);
+      bgMat.opacity = 1 - k;
+      person.position.z = 0.04 + k * 0.22;
+      person.scale.setScalar(1 + k * 0.06);
+      scan.position.x = -W / 2 + W * k;
+      scan.material.opacity = Math.sin(Math.PI * k) * 0.95;
       root.rotation.y = Math.sin(t * 0.45) * 0.22;
       pic.position.y = 0.15 + Math.sin(t * 1.1) * 0.04;
     },
