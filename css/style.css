@@ -391,29 +391,33 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
 .edge-top { top: 68px; }
 .edge-bot { bottom: 0; }
 .edge i { position: absolute; inset: 0; }
+/* deformace po pixelech (Chrome/Edge): SVG filtr nastaví js/okraje.js */
+.edge-warp { position: absolute; left: 0; right: 0; display: block; text-decoration: none; }
+.edge-top .edge-warp { top: 0; }
+.edge-bot .edge-warp { bottom: 0; }
 /* pět vrstev: každá silnější vrstva pokrývá jen užší pás u samotného kraje */
-.edge i:nth-child(1) { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
-.edge i:nth-child(2) { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-.edge i:nth-child(3) { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.edge i:nth-child(4) { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.edge i:nth-child(5) { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
-.edge-top i:nth-child(1) { mask: linear-gradient(to top, transparent 0%, #000 20%); -webkit-mask: linear-gradient(to top, transparent 0%, #000 20%); }
-.edge-top i:nth-child(2) { mask: linear-gradient(to top, transparent 20%, #000 40%); -webkit-mask: linear-gradient(to top, transparent 20%, #000 40%); }
-.edge-top i:nth-child(3) { mask: linear-gradient(to top, transparent 40%, #000 60%); -webkit-mask: linear-gradient(to top, transparent 40%, #000 60%); }
-.edge-top i:nth-child(4) { mask: linear-gradient(to top, transparent 60%, #000 80%); -webkit-mask: linear-gradient(to top, transparent 60%, #000 80%); }
-.edge-top i:nth-child(5) { mask: linear-gradient(to top, transparent 80%, #000 100%); -webkit-mask: linear-gradient(to top, transparent 80%, #000 100%); }
-.edge-bot i:nth-child(1) { mask: linear-gradient(to bottom, transparent 0%, #000 20%); -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 20%); }
-.edge-bot i:nth-child(2) { mask: linear-gradient(to bottom, transparent 20%, #000 40%); -webkit-mask: linear-gradient(to bottom, transparent 20%, #000 40%); }
-.edge-bot i:nth-child(3) { mask: linear-gradient(to bottom, transparent 40%, #000 60%); -webkit-mask: linear-gradient(to bottom, transparent 40%, #000 60%); }
-.edge-bot i:nth-child(4) { mask: linear-gradient(to bottom, transparent 60%, #000 80%); -webkit-mask: linear-gradient(to bottom, transparent 60%, #000 80%); }
-.edge-bot i:nth-child(5) { mask: linear-gradient(to bottom, transparent 80%, #000 100%); -webkit-mask: linear-gradient(to bottom, transparent 80%, #000 100%); }
+.edge i:nth-of-type(1) { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+.edge i:nth-of-type(2) { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.edge i:nth-of-type(3) { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.edge i:nth-of-type(4) { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.edge i:nth-of-type(5) { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.edge-top i:nth-of-type(1) { mask: linear-gradient(to top, transparent 0%, #000 20%); -webkit-mask: linear-gradient(to top, transparent 0%, #000 20%); }
+.edge-top i:nth-of-type(2) { mask: linear-gradient(to top, transparent 20%, #000 40%); -webkit-mask: linear-gradient(to top, transparent 20%, #000 40%); }
+.edge-top i:nth-of-type(3) { mask: linear-gradient(to top, transparent 40%, #000 60%); -webkit-mask: linear-gradient(to top, transparent 40%, #000 60%); }
+.edge-top i:nth-of-type(4) { mask: linear-gradient(to top, transparent 60%, #000 80%); -webkit-mask: linear-gradient(to top, transparent 60%, #000 80%); }
+.edge-top i:nth-of-type(5) { mask: linear-gradient(to top, transparent 80%, #000 100%); -webkit-mask: linear-gradient(to top, transparent 80%, #000 100%); }
+.edge-bot i:nth-of-type(1) { mask: linear-gradient(to bottom, transparent 0%, #000 20%); -webkit-mask: linear-gradient(to bottom, transparent 0%, #000 20%); }
+.edge-bot i:nth-of-type(2) { mask: linear-gradient(to bottom, transparent 20%, #000 40%); -webkit-mask: linear-gradient(to bottom, transparent 20%, #000 40%); }
+.edge-bot i:nth-of-type(3) { mask: linear-gradient(to bottom, transparent 40%, #000 60%); -webkit-mask: linear-gradient(to bottom, transparent 40%, #000 60%); }
+.edge-bot i:nth-of-type(4) { mask: linear-gradient(to bottom, transparent 60%, #000 80%); -webkit-mask: linear-gradient(to bottom, transparent 60%, #000 80%); }
+.edge-bot i:nth-of-type(5) { mask: linear-gradient(to bottom, transparent 80%, #000 100%); -webkit-mask: linear-gradient(to bottom, transparent 80%, #000 100%); }
 /* duhový závoj u kraje, jako rozmazané barvy plakátů */
-.edge b { position: absolute; left: 8%; right: 8%; height: 70%; filter: blur(26px); opacity: .2; mix-blend-mode: screen;
+.edge b { position: absolute; left: 8%; right: 8%; height: 70%; filter: blur(26px); opacity: .2;
   background: linear-gradient(90deg, transparent, rgba(255, 106, 61, .9) 22%, rgba(255, 200, 80, .7) 38%, rgba(190, 90, 255, .8) 55%, rgba(70, 140, 255, .9) 75%, transparent); }
 .edge-bot b { bottom: -35%; }
 .edge-top b { top: -50%; opacity: .12; }
 @media (max-width: 700px) {
   .edge { height: 64px; }
-  .edge i:nth-child(2), .edge i:nth-child(4) { display: none; }
+  .edge i:nth-of-type(2), .edge i:nth-of-type(4) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .edge b { display: none; } }
