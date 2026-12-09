@@ -69,70 +69,119 @@
   };
   const safety = () => setTimeout(finish, 8000); // pojistka, kdyby se cokoli zaseklo
 
-  // Živé pozadí brány: vodorovné zvukové vlny, které se u kurzoru rozkmitají, a vlnky šířící se od tlačítka.
-  // Vrací ovladač: hot(x) = cílová „energie“ (najetí na tlačítko, volba se zvukem).
+  // Živé pozadí brány: vrstevnice jako na topografické mapě, které se pomalu přelévají.
+  // Kurzor v mapě zvedá „kopec“ (čáry se kolem něj stáčí do kroužků) a při pohybu z něj
+  // vybíhají vlny, které terén rozvlní a doznějí.
+  // Vrací ovladač: hot(x) = cílová „energie“ (najetí na tlačítko zvedne kopec pod ním, volba se zvukem → velká vlna).
   const gateWaves = (cv, btn) => {
     const c = cv.getContext("2d");
     const ink = "11,11,12";
-    let w = 0, h = 0;
+    // Perlinův šum 2D
+    const perm = new Uint8Array(512);
+    { const p = Array.from({ length: 256 }, (_, i) => i);
+      for (let i = 255; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [p[i], p[j]] = [p[j], p[i]]; }
+      for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
+    const grad = (h, x, y) => ((h & 1) ? -x : x) + ((h & 2) ? -y : y) * ((h & 4) ? .5 : 1);
+    const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+    const noise = (x, y) => {
+      const X = Math.floor(x), Y = Math.floor(y), xf = x - X, yf = y - Y, xi = X & 255, yi = Y & 255;
+      const u = fade(xf), v = fade(yf);
+      const aa = perm[perm[xi] + yi], ab = perm[perm[xi] + yi + 1], ba = perm[perm[xi + 1] + yi], bb = perm[perm[xi + 1] + yi + 1];
+      const x1 = grad(aa, xf, yf) + u * (grad(ba, xf - 1, yf) - grad(aa, xf, yf));
+      const x2 = grad(ab, xf, yf - 1) + u * (grad(bb, xf - 1, yf - 1) - grad(ab, xf, yf - 1));
+      return x1 + v * (x2 - x1);
+    };
+
+    const G = 9; // velikost buňky mřížky v px
+    let w = 0, h = 0, cols = 0, rows = 0, f = new Float32Array(0);
     const resize = () => {
       w = window.innerWidth; h = window.innerHeight;
       cv.width = w * dpr; cv.height = h * dpr;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(w / G) + 1; rows = Math.ceil(h / G) + 1;
+      f = new Float32Array(cols * rows);
     };
     resize();
     window.addEventListener("resize", resize);
-    let px = -1e4, py = -1e4, near = 0, energy = 0, target = 0;
-    const move = (e) => { px = e.clientX; py = e.clientY; near = 1; };
+
+    let tx = null, ty = null, mx = 0, my = 0, lift = 0, energy = 0, target = 0, lx = 0, ly = 0;
+    const ripples = [];
+    const ripple = (x, y, a) => { ripples.push({ x, y, a, t0: performance.now() }); if (ripples.length > 10) ripples.shift(); };
+    const move = (e) => {
+      if (e.pointerType === "touch" && e.buttons === 0) return;
+      if (tx === null) { mx = lx = e.clientX; my = ly = e.clientY; }
+      tx = e.clientX; ty = e.clientY;
+      const d = Math.hypot(tx - lx, ty - ly);
+      if (d > 70) { ripple(tx, ty, Math.min(.12 + d * .0012, .3)); lx = tx; ly = ty; }
+    };
     gate.addEventListener("pointermove", move);
+    gate.addEventListener("pointerleave", () => { tx = ty = null; });
+
     const t0 = performance.now();
     const frame = (now) => {
       if (!gate.isConnected || finished) { window.removeEventListener("resize", resize); return; }
       const t = (now - t0) / 1000;
-      energy += (target - energy) * .06;
-      near *= .985;
-      c.clearRect(0, 0, w, h);
+      energy += (target - energy) * .05;
+      if (tx !== null) { mx += (tx - mx) * .1; my += (ty - my) * .1; }
+      lift += ((tx !== null ? 1 : 0) - lift) * .04;
       const r = btn.getBoundingClientRect();
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width * .34;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const hill = Math.max(0, energy) * .35;
+      for (let i = ripples.length - 1; i >= 0; i--) if (now - ripples[i].t0 > 2600) ripples.splice(i, 1);
+      const rs = ripples.map((q) => { const age = (now - q.t0) / 1000; return { x: q.x, y: q.y, front: age * 380, a: q.a * Math.exp(-age * 1.6) }; });
 
-      // vlnky od tlačítka (jako zvuk z reproduktoru), při najetí hustší
-      const period = 1.9 - energy * .7;
-      for (let k = 0; k < 4; k++) {
-        const p = ((t / period) + k / 4) % 1;
-        const rr = R * (1.05 + p * (3.2 + energy));
-        c.beginPath();
-        c.arc(cx, cy, rr, 0, Math.PI * 2);
-        c.strokeStyle = `rgba(${ink},${(.28 + energy * .12) * (1 - p) * (1 - p)})`;
-        c.lineWidth = 1.5;
-        c.stroke();
-      }
-
-      // vodorovné vlny přes celou šířku; nejvyšší kolem středu, u kurzoru se rozkmitají
-      const L = 9, gap = Math.min(h * .045, 30), step = 5;
-      const env = w * .3, rad = 180;
-      for (let i = 0; i < L; i++) {
-        const y0 = cy + (i - (L - 1) / 2) * gap;
-        const mid = 1 - Math.abs(i - (L - 1) / 2) / ((L - 1) / 2 + 1);
-        c.beginPath();
-        for (let x = -step; x <= w + step; x += step) {
-          const dx = (x - cx) / env;
-          let a = (6 + 18 * Math.exp(-dx * dx)) * (.45 + mid * .8) * (1 + energy * 1.3);
-          const ddx = x - px, ddy = y0 - py;
-          const bump = near * Math.exp(-(ddx * ddx + ddy * ddy) / (rad * rad));
-          a += bump * 26;
-          const y = y0
-            + a * Math.sin(x * .012 + t * (1.6 + i * .13) + i * .8) * Math.sin(x * .0041 - t * .7 + i)
-            + bump * 9 * Math.sin(x * .09 - t * 14);
-          x < 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+      // výškové pole: dvě oktávy šumu, každá se posouvá jinam → terén se pomalu přelévá
+      const s1 = 1 / 560, s2 = 1 / 230;
+      for (let j = 0, k = 0; j < rows; j++) {
+        const y = j * G;
+        for (let i = 0; i < cols; i++, k++) {
+          const x = i * G;
+          let v = noise(x * s1 + t * .035, y * s1 - t * .02) + .28 * noise(x * s2 - t * .05, y * s2 + t * .03 + 40);
+          // kopec pod kurzorem
+          const dx = x - mx, dy = y - my, dd = dx * dx + dy * dy;
+          if (lift > .01 && dd < 160000) v += lift * .55 * Math.exp(-dd / 17000);
+          // kopec pod tlačítkem při najetí
+          if (hill > .01) { const bx = x - cx, by = y - cy; v += hill * Math.exp(-(bx * bx + by * by) / 30000); }
+          // vlny od pohybu
+          for (const q of rs) {
+            const qx = x - q.x, qy = y - q.y, z = Math.sqrt(qx * qx + qy * qy) - q.front;
+            if (z > -160 && z < 160) v += q.a * Math.sin(z * .045) * Math.exp(-(z * z) / 6400);
+          }
+          f[k] = v;
         }
-        c.strokeStyle = `rgba(${ink},${.1 + mid * .16 + energy * .06})`;
-        c.lineWidth = 1.25;
-        c.stroke();
       }
+
+      // vrstevnice metodou „marching squares“: pro každou buňku jen hladiny, které jí procházejí
+      const step = .085;
+      c.clearRect(0, 0, w, h);
+      c.beginPath();
+      for (let j = 0; j < rows - 1; j++) {
+        for (let i = 0; i < cols - 1; i++) {
+          const k = j * cols + i;
+          const a = f[k], b = f[k + 1], d = f[k + cols], e = f[k + cols + 1];
+          const lo = Math.min(a, b, d, e), hi = Math.max(a, b, d, e);
+          const x0 = i * G, y0 = j * G;
+          for (let lv = Math.ceil(lo / step) * step; lv < hi; lv += step) {
+            // body na hranách buňky (horní a–b, pravá b–e, dolní d–e, levá a–d)
+            const pts = [];
+            if ((a < lv) !== (b < lv)) pts.push(x0 + G * (lv - a) / (b - a), y0);
+            if ((b < lv) !== (e < lv)) pts.push(x0 + G, y0 + G * (lv - b) / (e - b));
+            if ((d < lv) !== (e < lv)) pts.push(x0 + G * (lv - d) / (e - d), y0 + G);
+            if ((a < lv) !== (d < lv)) pts.push(x0, y0 + G * (lv - a) / (d - a));
+            c.moveTo(pts[0], pts[1]); c.lineTo(pts[2], pts[3]);
+            if (pts.length === 8) { c.moveTo(pts[4], pts[5]); c.lineTo(pts[6], pts[7]); }
+          }
+        }
+      }
+      c.strokeStyle = `rgba(${ink},${.27 + Math.max(0, energy) * .06})`;
+      c.lineWidth = 1.1;
+      c.stroke();
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
-    return { hot: (v) => { target = v; } };
+    return { hot: (v) => { if (v > 2 && target <= 2) { ripple(cx0(), cy0(), .6); } target = v; } };
+    function cx0() { const r = btn.getBoundingClientRect(); return r.left + r.width / 2; }
+    function cy0() { const r = btn.getBoundingClientRect(); return r.top + r.height / 2; }
   };
 
   const askGate = () => new Promise((resolve) => {

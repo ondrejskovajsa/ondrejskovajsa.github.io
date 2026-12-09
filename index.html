@@ -76,7 +76,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="stylesheet" href="css/style.css?v=23">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
   </script>
@@ -118,11 +118,10 @@
     <div class="intro-gate" hidden>
       <canvas class="gate-bg" aria-hidden="true"></canvas>
       <button class="intro-enter" type="button" aria-label="Vstoupit se zvukem">
-        <svg class="enter-ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="enter-circle" d="M100 100m-84 0a84 84 0 1 1 168 0a84 84 0 1 1-168 0"/></defs><text><textPath href="#enter-circle" textLength="524" lengthAdjust="spacing">Se zvukem · Nasaď sluchátka · Se zvukem · Nasaď sluchátka ·</textPath></text></svg>
         <span class="enter-core">
           <span class="enter-fill" aria-hidden="true"></span>
-          <span class="enter-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-          <span class="enter-label">Vstoupit</span>
+          <svg class="enter-logo" viewBox="0 0 114.3 74.5" aria-hidden="true"><use href="#logo-s"/></svg>
+          <span class="enter-label"><span class="enter-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Vstoupit</span>
         </span>
       </button>
       <button class="intro-mute" type="button">bez zvuku</button>
@@ -359,7 +358,7 @@
   </footer>
 
   <script src="js/zvuk.js?v=15" defer></script>
-  <script src="js/intro.js?v=9" defer></script>
+  <script src="js/intro.js?v=10" defer></script>
   <script src="js/main.js?v=7" defer></script>
   <script src="js/modely.js?v=8" type="module"></script>
   <script type="module">
