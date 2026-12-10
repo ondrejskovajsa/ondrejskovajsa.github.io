@@ -96,7 +96,9 @@ if (zvuk && sndBtn) {
 
   // Najetí myší: jemné ťuknutí, každý typ prvku trochu jinak vysoko
   const HOVER = [
-    [".wk-link", 0.8],
+    [".kr-sipka", 1.05],
+    [".kr-snimek a", 0.9],
+    ["a.wk-link", 0.8],
     [".tech li", 1.25],
     [".nav a, .snd, .mus, .logo", 1.1],
     [".btn, .copy, .keys-sound, .links a, .mail, .sec-head a", 1],
@@ -121,6 +123,66 @@ if (zvuk && sndBtn) {
     if (!el || el.matches("#snd, .copy, .keys-sound, .intro-enter, .intro-mute")) return;
     zvuk.play("tap");
   });
+}
+
+// ---------- Weby pro firmy: svislý přepínač (šipka nahoru / náhled / šipka dolů) ----------
+{
+  const box = document.querySelector(".wk-karusel");
+  if (box) {
+    const slides = [...box.querySelectorAll(".kr-snimek")];
+    const count = box.querySelector(".kr-pocet b");
+    const live = box.querySelector(".kr-hlas");
+    const pad = (n) => String(n).padStart(2, "0");
+    let idx = 0, busy = null;
+    const mark = (i, on) => {
+      slides[i].classList.toggle("is-on", on);
+      slides[i].toggleAttribute("aria-hidden", !on);
+      slides[i].querySelector("a").tabIndex = on ? 0 : -1;
+    };
+    const show = (next, dir, announce = true) => {
+      next = (next + slides.length) % slides.length;
+      if (next === idx) return;
+      const cur = slides[idx], nxt = slides[next];
+      if (busy) busy.forEach((an) => an.finish());
+      mark(idx, false); mark(next, true);
+      const hadFocus = cur.contains(document.activeElement);
+      idx = next;
+      count.textContent = pad(idx + 1);
+      if (announce) live.textContent = `${idx + 1} z ${slides.length}: ${nxt.querySelector("b").textContent}`;
+      if (hadFocus) nxt.querySelector("a").focus({ preventScroll: true });
+      document.dispatchEvent(new CustomEvent("kr-zmena", { detail: { idx, dir } })); // 3D štos oken (js/modely.js)
+      if (!dir) return;
+      cur.classList.add("is-out");
+      const opt = { duration: reduceMotion ? 220 : 650, easing: "cubic-bezier(.7, 0, .2, 1)" };
+      // s 3D štosem se celý snímek nevysouvá (pohyb dělají okna ve 3D), jen popisek prolne s malým posunem
+      const d3 = box.querySelector(".kr-okno").classList.contains("is-3d") ? 16 : null;
+      const out = reduceMotion ? [{ opacity: 1 }, { opacity: 0 }] : d3 ? [{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateY(${-dir * d3}px)` }] : [{ transform: "translateY(0)" }, { transform: `translateY(${-dir * 100}%)` }];
+      const inn = reduceMotion ? [{ opacity: 0 }, { opacity: 1 }] : d3 ? [{ opacity: 0, transform: `translateY(${dir * d3}px)` }, { opacity: 1, transform: "none" }] : [{ transform: `translateY(${dir * 100}%)` }, { transform: "translateY(0)" }];
+      const a1 = cur.animate(out, opt);
+      const a2 = nxt.animate(inn, opt);
+      busy = [a1, a2];
+      a2.finished.catch(() => {}).then(() => { cur.classList.remove("is-out"); if (busy && busy[1] === a2) busy = null; });
+    };
+    box.querySelectorAll(".kr-sipka").forEach((b) => b.addEventListener("click", () => show(idx + +b.dataset.smer, +b.dataset.smer)));
+    box.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      e.preventDefault();
+      const d = e.key === "ArrowUp" ? 1 : -1; // šipka nahoru = další web (číslo roste), stejně jako tlačítka
+      show(idx + d, d);
+    });
+    // přejetí prstem do strany po náhledu (svislý tah nechává posun stránky): jen rychlý a výrazný tah
+    let sy = 0, sx = 0, st = 0;
+    const okno = box.querySelector(".kr-okno");
+    okno.addEventListener("touchstart", (e) => { sy = e.touches[0].clientY; sx = e.touches[0].clientX; st = Date.now(); }, { passive: true });
+    okno.addEventListener("touchend", (e) => {
+      const dy = e.changedTouches[0].clientY - sy, dx = e.changedTouches[0].clientX - sx;
+      if (Date.now() - st < 400 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    }, { passive: true });
+    // po návratu z některého webu ukázat právě ten
+    const back = window.navrat?.pos?.href;
+    const from = back ? slides.findIndex((s) => s.querySelector("a").href === back) : -1;
+    if (from > 0) show(from, 0, false);
+  }
 }
 
 // ---------- Návrat z projektu ----------

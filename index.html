@@ -45,7 +45,7 @@
         "url": "https://ondrejskovajsa.cz/",
         "name": "Ondřej Skovajsa – webový vývojář",
         "inLanguage": "cs",
-        "dateModified": "2026-12-08T12:00:00+01:00",
+        "dateModified": "2026-12-10T21:00:00+01:00",
         "mainEntity": { "@id": "https://ondrejskovajsa.cz/#ja" },
         "isPartOf": { "@id": "https://ondrejskovajsa.cz/#web" }
       },
@@ -76,7 +76,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/style.css?v=34">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
   </script>
@@ -187,24 +187,42 @@
       <div class="wrap">
         <div class="sec-head">
           <h2 id="prace-title">Práce</h2>
-          <p>Aplikace a weby, na kterých jsem pracoval. Kód postupně přidávám na <a href="https://github.com/ondrejskovajsa" target="_blank" rel="noopener">GitHub</a>.</p>
         </div>
 
         <ol class="works">
-          <li class="wk" style="--c:94,234,160">
-            <a class="wk-link" href="projekty/forno/">
+          <li class="wk wk-skupina" style="--c:94,234,160">
+            <div class="wk-link">
+              <div class="wk-uvod">
               <div class="wk-head" aria-hidden="true">
                 <span class="wk-num">01</span>
-                <div class="wk-model" data-model="pizza"><canvas></canvas></div>
               </div>
               <div class="wk-body">
-                <h3>Pizzerie Forno</h3>
-                <p class="wk-url">forno · ukázkový web</p>
-                <p class="wk-text">Web pizzerie s&nbsp;online objednávkou: mapa zón rozvozu, konfigurátor pizzy, košík, platba a&nbsp;3D model na stránce.</p>
-                <p class="wk-stack">HTML · GSAP · Leaflet · Three.js</p>
-                <span class="wk-go">Otevřít <i>→</i></span>
+                <h3>Weby pro firmy</h3>
+                <p class="wk-url">9 ukázkových webů · firmy jsou smyšlené</p>
+                <p class="wk-text">Celé weby o&nbsp;několika stránkách – objednávka, rezervace, ceník i&nbsp;právní stránky. Každý má jednu věc navíc, která k&nbsp;oboru opravdu patří.</p>
+                <p class="wk-stack">HTML · GSAP · Three.js · MapLibre · Leaflet</p>
               </div>
-            </a>
+              </div>
+              <div class="wk-karusel" role="region" aria-roledescription="karusel" aria-label="Ukázkové weby">
+                <button class="kr-sipka kr-nahoru" type="button" data-smer="1" aria-label="Další web"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg></button>
+                <div class="kr-okno">
+                  <p class="kr-pocet" aria-hidden="true"><b>01</b> / 09</p>
+                  <ol class="kr-pas">
+                    <li class="kr-snimek is-on" aria-roledescription="snímek" aria-label="1 z 9"><a href="projekty/forno/"><img src="assets/weby/forno.webp" alt="Náhled webu Pizzerie Forno" width="1120" height="700" decoding="async"><span class="kr-popis"><b>Pizzerie Forno</b><span>Olomouc · objednávka s&nbsp;mapou rozvozu</span><i aria-hidden="true">Otevřít →</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="2 z 9" aria-hidden="true"><a href="https://pekarna.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/pekarna-u-splavu.webp" alt="Náhled webu Pekárna U Splavu" width="1120" height="700" decoding="async"><span class="kr-popis"><b>Pekárna U&nbsp;Splavu</b><span>Telč · košík s&nbsp;houskami ve 3D</span><i aria-hidden="true">Otevřít →</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="3 z 9" aria-hidden="true"><a href="https://fyzioterapie.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/fyzioterapie-remes.webp" alt="Náhled webu Fyzioterapie Remeš" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Fyzioterapie Remeš</b><span>Hradec Králové · figurína, kde ukážete, co bolí</span><i aria-hidden="true">Otevřít →</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="4 z 9" aria-hidden="true"><a href="https://lesni-bouda.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/lesni-bouda.webp" alt="Náhled webu Lesní bouda" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Lesní bouda</b><span>Pec pod Sněžkou · 3D mapa hor s&nbsp;lanovkou</span><i aria-hidden="true">Otevřít →</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="5 z 9" aria-hidden="true"><a href="https://barbershop.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/barbershop-kotva.webp" alt="Náhled webu Barbershop Kotva" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Barbershop Kotva</b><span>Ostrava · holičské křeslo ve 3D</span><i aria-hidden="true">Otevřít →</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="6 z 9" aria-hidden="true"><a href="https://kvetinarstvi.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/kvetinarstvi-sedmikraska.webp" alt="Náhled webu Květinářství Sedmikráska" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Květinářství Sedmikráska</b><span>Písek · pokojovka ve 3D</span><i aria-hidden="true">Otevřít →</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="7 z 9" aria-hidden="true"><a href="https://elektro.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/elektro-vavra.webp" alt="Náhled webu Elektro Vávra" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Elektro Vávra</b><span>Zlín · žárovka, která se při čtení rozsvítí</span><i aria-hidden="true">Otevřít →</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="8 z 9" aria-hidden="true"><a href="https://architekti.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/atelier-safranek-kolarova.webp" alt="Náhled webu Šafránek & Kolářová" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Šafránek &amp; Kolářová</b><span>Brno · model domu se studií oslunění</span><i aria-hidden="true">Otevřít →</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="9 z 9" aria-hidden="true"><a href="https://pujcovna.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/pujcovna-u-jezu.webp" alt="Náhled webu Půjčovna lodí U Jezu" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Půjčovna lodí U&nbsp;Jezu</b><span>Rožmberk · Vltava ve 3D</span><i aria-hidden="true">Otevřít →</i></span></a></li>
+                  </ol>
+                </div>
+                <button class="kr-sipka kr-dolu" type="button" data-smer="-1" aria-label="Předchozí web"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5 12 15.5l7-7"/></svg></button>
+                <p class="kr-hlas" aria-live="polite"></p>
+              </div>
+            </div>
           </li>
 
           <li class="wk" style="--c:139,124,255">
@@ -287,6 +305,7 @@
             </a>
           </li>
         </ol>
+        <p class="work-pata">Aplikace a weby, na kterých jsem pracoval. Kód postupně přidávám na <a href="https://github.com/ondrejskovajsa" target="_blank" rel="noopener">GitHub</a>.</p>
       </div>
     </section>
 
@@ -359,8 +378,8 @@
 
   <script src="js/zvuk.js?v=15" defer></script>
   <script src="js/intro.js?v=10" defer></script>
-  <script src="js/main.js?v=7" defer></script>
-  <script src="js/modely.js?v=8" type="module"></script>
+  <script src="js/main.js?v=12" defer></script>
+  <script src="js/modely.js?v=19" type="module"></script>
   <script type="module">
   // 3D klávesy mechanické klávesnice. Reagují na myš (najetí, kliknutí) i na skutečné psaní.
   import * as THREE from "three";

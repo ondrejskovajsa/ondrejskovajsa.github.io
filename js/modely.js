@@ -796,7 +796,186 @@ function orez() {
   };
 }
 
-const BUILDERS = { pizza, faktura, prevod, paleta, kostky, orez };
+// Štos oken prohlížeče se skutečnými weby. Je spojený s přepínačem (js/main.js posílá událost „kr-zmena“):
+// při přepnutí přední okno odjede a dopředu se posune další web. V předním okně se web pomalu projíždí
+// (dlouhý snímek assets/weby/*-dlouhy.webp), v liště je skutečná adresa a přes sklo jde odlesk.
+function weby({ rotY = -0.52 } = {}) {
+  const root = new THREE.Group();
+  const stack = new THREE.Group();
+  root.add(stack);
+  const slides = [...document.querySelectorAll(".kr-snimek")];
+  const srcs = slides.map((li) => li.querySelector("img")?.getAttribute("src") || "");
+  const urls = slides.map((li) => {
+    try { return new URL(li.querySelector("a").href).host.replace(/^127\.0\.0\.1(:\d+)?|^localhost(:\d+)?/, "ondrejskovajsa.cz") + new URL(li.querySelector("a").href).pathname.replace(/\/$/, ""); }
+    catch { return "ondrejskovajsa.cz"; }
+  });
+  const n = Math.max(slides.length, 1);
+  const wrap = (i) => ((i % n) + n) % n;
+  const loader = new THREE.TextureLoader();
+  const cache = new Map();
+  // dlouhý snímek (3 obrazovky), když chybí, tak obyčejný náhled
+  const base = (i) => {
+    const s = srcs[wrap(i)];
+    if (!cache.has(s)) {
+      const t = new THREE.Texture();
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+      t.generateMipmaps = true;
+      const done = (img) => { t.image = img; t.needsUpdate = true; };
+      loader.load(s.replace(/\.webp$/, "-dlouhy.webp"), (x) => done(x.image), undefined, () => loader.load(s, (x) => done(x.image)));
+      cache.set(s, t);
+    }
+    return cache.get(s);
+  };
+  const W = 1.92, H = 1.2, BAR = 0.15, D = 0.045;
+  // lišta prohlížeče: tečky, adresní řádek se zámkem a skutečnou adresou
+  const barCache = new Map();
+  const barTex = (i) => {
+    const k = wrap(i);
+    if (barCache.has(k)) return barCache.get(k);
+    const t = canvasTex(1024, Math.round((1024 * BAR) / W), (g, w, h) => {
+      g.fillStyle = "#2b2c32"; g.fillRect(0, 0, w, h);
+      g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(0, h - 2, w, 2);
+      ["#ff5f57", "#febc2e", "#28c840"].forEach((c, j) => { g.fillStyle = c; g.beginPath(); g.arc(30 + j * 26, h / 2, 8, 0, 7); g.fill(); });
+      const x0 = 118, pw = 770, ph = 44, y0 = (h - ph) / 2;
+      g.fillStyle = "#1b1c20"; g.beginPath(); g.roundRect(x0, y0, pw, ph, 22); g.fill();
+      // zámek
+      g.strokeStyle = "#9a9aa2"; g.fillStyle = "#9a9aa2"; g.lineWidth = 2.4;
+      g.beginPath(); g.arc(x0 + 26, y0 + 18, 5.5, Math.PI, 0); g.stroke();
+      g.fillRect(x0 + 18.5, y0 + 18, 15, 12);
+      g.font = '500 21px "Geist Mono", ui-monospace, Consolas, monospace';
+      g.textBaseline = "middle"; g.fillStyle = "#d6d6dc";
+      let u = urls[k];
+      while (g.measureText(u).width > pw - 70 && u.length > 10) u = u.slice(0, -2);
+      if (u !== urls[k]) u += "…";
+      g.fillText(u, x0 + 46, y0 + ph / 2 + 1);
+      // obnovit a menu vpravo
+      g.strokeStyle = "#7d7d86"; g.lineWidth = 2.6;
+      g.beginPath(); g.arc(w - 86, h / 2, 9, 0.5, 5.6); g.stroke();
+      [0, 1, 2].forEach((j) => { g.fillStyle = "#7d7d86"; g.beginPath(); g.arc(w - 40, h / 2 - 9 + j * 9, 2.6, 0, 7); g.fill(); });
+    });
+    barCache.set(k, t);
+    return t;
+  };
+  // odlesk skla: měkký šikmý pruh světla
+  const sheenTex = canvasTex(512, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, h);
+    gr.addColorStop(0, "rgba(255,255,255,0)");
+    gr.addColorStop(0.38, "rgba(255,255,255,0)");
+    gr.addColorStop(0.47, "rgba(255,255,255,.55)");
+    gr.addColorStop(0.53, "rgba(255,255,255,.18)");
+    gr.addColorStop(0.62, "rgba(255,255,255,0)");
+    gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+  const bodyGeo = new RoundedBoxGeometry(W + 0.05, H + BAR + 0.045, D, 4, 0.022);
+  const screenGeo = new THREE.PlaneGeometry(W, H);
+  const barGeo = new THREE.PlaneGeometry(W, BAR);
+  const win = () => {
+    const g = new THREE.Group();
+    const body = mat("#25262c", { metalness: 0.55, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.2, transparent: true });
+    const screen = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, toneMapped: false });
+    const bar = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, toneMapped: false });
+    const sheen = new THREE.MeshBasicMaterial({ map: sheenTex.clone(), transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    g.add(new THREE.Mesh(bodyGeo, body));
+    // lišta nahoře (střed H/2), pod ní obrazovka (střed −BAR/2); dohromady vystředěné v rámečku
+    const b = new THREE.Mesh(barGeo, bar); b.position.set(0, H / 2, D / 2 + 0.001);
+    const sc = new THREE.Mesh(screenGeo, screen); sc.position.set(0, -BAR / 2, D / 2 + 0.001);
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.04, H + BAR + 0.03), sheen); sh.position.set(0, 0, D / 2 + 0.004);
+    g.add(b, sc, sh);
+    stack.add(g);
+    return { g, body, screen, bar, sheen, idx: 0, scroll: 0, clock: 0 };
+  };
+  const setSite = (w, i) => {
+    w.idx = wrap(i);
+    w.screen.map?.dispose?.();
+    w.screen.map = null; // vlastní kopie snímku (kvůli posunu) až po načtení, viz place()
+    base(i);
+    w.bar.map = barTex(i);
+    w.screen.needsUpdate = w.bar.needsUpdate = true;
+    w.scroll = 0; w.clock = 0;
+  };
+  // 4 okna: tři vidět, čtvrté čeká vzadu neviditelné
+  let wins = [win(), win(), win(), win()];
+  let cur = Math.max(0, slides.findIndex((li) => li.classList.contains("is-on"))), off = 0, from = 0, to = 0, p = 1;
+  const paint = () => wins.forEach((w, k) => setSite(w, cur + k));
+  paint();
+  // přední okno odjelo: přesune se dozadu a dostane web o tři dál
+  const rotate = () => { wins.push(wins.shift()); setSite(wins[3], cur + 3); off = 0; };
+  document.addEventListener("kr-zmena", (e) => {
+    const { idx, dir } = e.detail;
+    if (!dir || reduceMotion) { cur = idx; paint(); off = 0; p = 1; return; }
+    if (p < 1 && to === -1) rotate();   // rozjetá animace: doběhnout hned
+    cur = idx;
+    if (dir > 0) { from = 0; to = -1; }
+    else { wins.unshift(wins.pop()); setSite(wins[0], cur); from = -1; to = 0; }
+    off = from; p = 0;
+  });
+
+  // posouvání webu v předním okně: chvíli nahoře, pomalu dolů, chvíli dole, zpátky nahoru
+  const smooth = (x) => x * x * (3 - 2 * x);
+  const scrollAt = (c) => {
+    const T = c % 14;
+    if (T < 2.5) return 0;
+    if (T < 8.5) return smooth((T - 2.5) / 6);
+    if (T < 10.5) return 1;
+    if (T < 13) return 1 - smooth((T - 10.5) / 2.5);
+    return 0;
+  };
+  const place = (w, s, spread, dt, t) => {
+    let x, y, z, sc = 1, op = 1, light = 1, rx = 0;
+    if (s >= 0) {
+      x = s * 0.3 * spread; y = s * 0.17 * spread; z = -s * 0.5 * spread;
+      sc = 1 - s * 0.05; light = 1 - Math.min(s, 2.5) * 0.22;
+      op = s > 2 ? clamp01(3 - s) : 1;
+    } else {
+      const u = -s; // odjíždí dopředu dolů
+      x = -u * 0.25; y = -u * 1.1; z = u * 0.7; rx = u * 0.5; op = 1 - u;
+    }
+    w.g.position.set(x, y, z);
+    w.g.rotation.x = rx;
+    w.g.scale.setScalar(sc);
+    w.g.visible = op > 0.01;
+    w.g.renderOrder = 10 - Math.round(s * 2);
+    w.screen.color.setScalar(light);
+    w.bar.color.setScalar(0.75 + light * 0.25);
+    w.body.opacity = w.screen.opacity = w.bar.opacity = op;
+    w.sheen.opacity = 0.09 * op * (0.6 + light * 0.4);
+    // web v okně: přední se projíždí, ostatní se vrací nahoru
+    const front = Math.abs(s) < 0.02 && p >= 1;
+    if (front && !reduceMotion) { w.clock += dt; w.scroll = scrollAt(w.clock); }
+    else w.scroll = damp(w.scroll, 0, 3, dt);
+    if (!w.screen.map && cache.get(srcs[w.idx])?.image) { w.screen.map = cache.get(srcs[w.idx]).clone(); w.screen.needsUpdate = true; }
+    w.screen.visible = !!w.screen.map;
+    const m = w.screen.map, img = m?.image;
+    if (img?.width) {
+      const frac = Math.min(1, (H / W) / (img.height / img.width));
+      m.repeat.set(1, frac);
+      m.offset.set(0, (1 - frac) * (1 - w.scroll));
+    }
+    // odlesk se posouvá s náklonem a pomalu sám
+    w.sheen.map.offset.x = -0.25 + Math.sin(t * 0.25 + s) * 0.08 - root.rotation.y * 0.6;
+  };
+
+  root.add(softShadow(3.8, -0.92));
+  root.rotation.set(0.05, rotY, 0);
+  return {
+    root, cam: [0.3, 1.0, 7.0],
+    update(t, dt, act) {
+      if (p < 1) {
+        p = Math.min(1, p + dt / 0.6);
+        off = from + (to - from) * (1 - Math.pow(1 - p, 3));
+        if (p >= 1 && to === -1) rotate();
+      }
+      const spread = 1 + act * 0.35;
+      wins.forEach((w, k) => place(w, k + off, spread, dt, t));
+      stack.position.set(-0.3, -0.12 + Math.sin(t * 1.3) * 0.04, 0.35);
+      root.rotation.y = rotY + Math.sin(t * 0.45) * 0.06;
+    },
+  };
+}
+
+const BUILDERS = { pizza, faktura, prevod, paleta, kostky, orez, weby };
 
 // ---------- scény a kreslení ----------
 async function init() {
@@ -923,3 +1102,82 @@ async function init() {
   views.forEach((v) => { v.m.update(v.t, 0, 0); draw(v); });
   document.documentElement.classList.add("models-ready");
 }
+
+// ---------- velký štos oken v přepínači webů (sekce Práce, položka 01) ----------
+// Vlastní renderer: plátno má jiný tvar než malé čtvercové modely. Když WebGL nejde, zůstanou ploché náhledy.
+function initVelky(stage) {
+  let r;
+  try { r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { return; }
+  r.setClearColor(0x000000, 0);
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  r.toneMappingExposure = 1.05;
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+  const color = new THREE.Color(`rgb(${getComputedStyle(stage).getPropertyValue("--c").trim()})`);
+  const key = new THREE.DirectionalLight(0xffffff, 1.5);
+  key.position.set(-3, 6, 4);
+  const tint = new THREE.PointLight(color, 7, 9, 2);
+  tint.position.set(2.6, 1.4, 2);
+  scene.add(key, tint);
+  const m = weby({ rotY: -0.16 });
+  const tilt = new THREE.Group();
+  tilt.add(m.root);
+  scene.add(tilt);
+  const cam = new THREE.PerspectiveCamera(26, 1.6, 0.1, 50);
+  const canvas = r.domElement;
+  canvas.className = "kr-3d";
+  canvas.setAttribute("aria-hidden", "true");
+  stage.prepend(canvas);
+  stage.classList.add("is-3d");
+
+  const fit = () => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    r.setSize(w, h, false);
+    cam.aspect = w / h;
+    // užší (vyšší) plátno na mobilu: kamera dál, ať se štos vejde na šířku
+    // plátno je o 30 % vyšší než rámeček (místo pro stín), proto kamera úměrně dál
+    const dist = 6.5 * Math.max(1, 1.45 / (stage.clientWidth / stage.clientHeight));
+    cam.position.set(0.25, 0.75, dist);
+    cam.lookAt(0.12, -0.5, 0);
+    cam.updateProjectionMatrix();
+  };
+  new ResizeObserver(fit).observe(canvas);
+  fit();
+
+  // výchozí stav = jako při najetí myší: okna roztažená a štos nakloněný (přání uživatele); myš přidá jen malý náklon navíc
+  const RX = -0.1, RY = -0.04;
+  let hover = false, act = 1, tx = RX, ty = RY, rx = RX, ry = RY, t = 0, visible = false, raf = 0;
+  if (!touch) {
+    stage.addEventListener("pointerenter", () => (hover = true));
+    stage.addEventListener("pointerleave", () => { hover = false; tx = RX; ty = RY; });
+    stage.addEventListener("pointermove", (e) => {
+      const b = stage.getBoundingClientRect();
+      ty = RY + THREE.MathUtils.clamp((e.clientX - (b.left + b.width / 2)) / b.width, -1, 1) * 0.14;
+      tx = RX + THREE.MathUtils.clamp((e.clientY - (b.top + b.height / 2)) / b.height, -1, 1) * 0.07;
+    });
+  }
+  const clock = new THREE.Clock();
+  const frame = () => {
+    raf = 0;
+    const dt = Math.min(clock.getDelta(), 0.05);
+    t += reduceMotion ? 0 : dt;
+    act = damp(act, hover ? 1.15 : 1, 5, dt);
+    m.update(t, dt, act);
+    rx = damp(rx, tx, 5, dt);
+    ry = damp(ry, ty, 5, dt);
+    tilt.rotation.set(rx, ry, 0);
+    r.render(scene, cam);
+    if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+  };
+  const go = () => { if (!raf && visible && !document.hidden) { clock.getDelta(); raf = requestAnimationFrame(frame); } };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; go(); }, { rootMargin: "100px" }).observe(stage);
+  document.addEventListener("visibilitychange", go);
+  m.update(0, 0, act);
+  tilt.rotation.set(rx, ry, 0);
+  r.render(scene, cam);
+}
+const velkyStage = document.querySelector(".kr-okno");
+if (velkyStage && renderer !== undefined) initVelky(velkyStage);
