@@ -12,7 +12,7 @@ window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
 // Plynulé objevení nadpisů, karet a textů při posouvání
-const revealEls = document.querySelectorAll(".sec-head, .wk, .about-in > *, .contact h2, .contact-lead, .mail-row, .links");
+const revealEls = document.querySelectorAll(".sec-head, .wk, .about-in > *, .postup-in > h2, .kroky li, .contact h2, .contact-lead, .mail-row, .tel, .links");
 revealEls.forEach((el) => el.classList.add("reveal"));
 if ("IntersectionObserver" in window && !reduceMotion) {
   const io = new IntersectionObserver((entries) => {
@@ -101,7 +101,7 @@ if (zvuk && sndBtn) {
     ["a.wk-link", 0.8],
     [".tech li", 1.25],
     [".nav a, .snd, .mus, .logo", 1.1],
-    [".btn, .copy, .keys-sound, .links a, .mail, .sec-head a", 1],
+    [".btn, .copy, .keys-sound, .links a, .mail, .tel, .sec-head a", 1],
   ];
   const sel = HOVER.map(([q]) => q).join(", ");
   let lastEl = null;
