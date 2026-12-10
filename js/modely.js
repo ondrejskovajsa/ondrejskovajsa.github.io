@@ -819,7 +819,7 @@ function weby({ rotY = -0.52 } = {}) {
     if (!cache.has(s)) {
       const t = new THREE.Texture();
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 8;
+      t.anisotropy = 16; // three.js omezí na maximum karty
       t.generateMipmaps = true;
       const done = (img) => { t.image = img; t.needsUpdate = true; };
       loader.load(s.replace(/\.webp$/, "-dlouhy.webp"), (x) => done(x.image), undefined, () => loader.load(s, (x) => done(x.image)));
@@ -1107,7 +1107,7 @@ async function init() {
 // Vlastní renderer: plátno má jiný tvar než malé čtvercové modely. Když WebGL nejde, zůstanou ploché náhledy.
 function initVelky(stage) {
   let r;
-  try { r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { return; }
+  try { r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { stage.classList.remove("is-3d"); return; }
   r.setClearColor(0x000000, 0);
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1180,4 +1180,13 @@ function initVelky(stage) {
   r.render(scene, cam);
 }
 const velkyStage = document.querySelector(".kr-okno");
-if (velkyStage && renderer !== undefined) initVelky(velkyStage);
+// Velké snímky (2048 px) se stahují, až když se karusel blíží k obrazovce
+if (velkyStage && renderer !== undefined) {
+  velkyStage.classList.add("is-3d");
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    initVelky(velkyStage);
+  }, { rootMargin: "800px 0px" });
+  io.observe(velkyStage);
+}
