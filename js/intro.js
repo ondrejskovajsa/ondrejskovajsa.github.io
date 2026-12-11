@@ -1,5 +1,5 @@
 // Úvodní animace:
-//  1) barevná plocha, v rozích popisky, počítadlo 000 → 100 a čára průběhu
+//  1) barevná plocha, v rozích popisky
 //     → brána „Vstoupit“: prohlížeč pustí zvuk až po kliknutí, takže tím se zvuk zapne pro celé intro
 //       (když prohlížeč zvuk povolí sám, brána se přeskočí)
 //  2) obří zkosené logo se ve 3D oddálí a narovná, za ním letí obrysové ozvěny
@@ -17,8 +17,6 @@
   const mark = intro.querySelector(".intro-mark");
   const echoes = intro.querySelectorAll(".intro-echo");
   const ui = intro.querySelectorAll(".intro-ui > span");
-  const count = document.getElementById("intro-count");
-  const bar = intro.querySelector(".intro-bar i");
   const canvas = intro.querySelector(".intro-px");
   const ctx = canvas.getContext("2d");
   const color = getComputedStyle(root).getPropertyValue("--accent").trim() || "#ff6a3d";
@@ -55,7 +53,8 @@
     if (!gating) { if (performance.now() - gateDone > 500) finish(); return; }
     if (e.key === "Tab") return;
     e.preventDefault();
-    choose(e.key !== "Escape");
+    // Enter / mezerník na tlačítku „bez zvuku“ musí pustit dovnitř potichu
+    choose(e.key !== "Escape" && !e.target.closest?.(".intro-mute"));
   };
   intro.addEventListener("click", onClick);
   window.addEventListener("keydown", onKey);
@@ -72,8 +71,8 @@
   // Živé pozadí brány: vrstevnice jako na topografické mapě, které se pomalu přelévají.
   // Kurzor v mapě zvedá „kopec“ (čáry se kolem něj stáčí do kroužků) a při pohybu z něj
   // vybíhají vlny, které terén rozvlní a doznějí.
-  // Vrací ovladač: hot(x) = cílová „energie“ (najetí na tlačítko zvedne kopec pod ním, volba se zvukem → velká vlna).
-  const gateWaves = (cv, btn) => {
+  // Když je kurzor na některém z tlačítek, efekt se uklidní, aby se za tlačítkem nic nehýbalo.
+  const gateWaves = (cv) => {
     const c = cv.getContext("2d");
     const ink = "11,11,12";
     // Perlinův šum 2D
@@ -92,7 +91,7 @@
       return x1 + v * (x2 - x1);
     };
 
-    const G = 9; // velikost buňky mřížky v px
+    const G = 11; // velikost buňky mřížky v px
     let w = 0, h = 0, cols = 0, rows = 0, f = new Float32Array(0);
     const resize = () => {
       w = window.innerWidth; h = window.innerHeight;
@@ -104,12 +103,14 @@
     resize();
     window.addEventListener("resize", resize);
 
-    let tx = null, ty = null, mx = 0, my = 0, lift = 0, energy = 0, target = 0, lx = 0, ly = 0;
+    let tx = null, ty = null, mx = 0, my = 0, lift = 0, lx = 0, ly = 0, power = 1;
     const ripples = [];
     const ripple = (x, y, a) => { ripples.push({ x, y, a, t0: performance.now() }); if (ripples.length > 10) ripples.shift(); };
     const move = (e) => {
       if (e.pointerType === "touch" && e.buttons === 0) return;
-      if (tx === null) { mx = lx = e.clientX; my = ly = e.clientY; }
+      if (e.target.closest("button")) { tx = ty = null; return; } // na tlačítku efekt nefunguje
+      // návrat z tlačítka: kopec nepřejede pod ním, ale vyroste znovu u kurzoru
+      if (tx === null) { lx = e.clientX; ly = e.clientY; if (lift < .15) { mx = lx; my = ly; } }
       tx = e.clientX; ty = e.clientY;
       const d = Math.hypot(tx - lx, ty - ly);
       if (d > 70) { ripple(tx, ty, Math.min(.12 + d * .0012, .3)); lx = tx; ly = ty; }
@@ -118,17 +119,21 @@
     gate.addEventListener("pointerleave", () => { tx = ty = null; });
 
     const t0 = performance.now();
+    let drawn = 0;
     const frame = (now) => {
       if (!gate.isConnected || finished) { window.removeEventListener("resize", resize); return; }
+      // mapa se vlní pomalu, stačí jí ~40 snímků za sekundu; zbytek výkonu má 3D klávesa
+      if (now - drawn < 22) { requestAnimationFrame(frame); return; }
+      const step60 = Math.min(4, (now - drawn) / 16.7); // aby pohyb nezávisel na počtu snímků
+      drawn = now;
+      const ease = (k) => 1 - Math.pow(1 - k, step60);
       const t = (now - t0) / 1000;
-      energy += (target - energy) * .05;
-      if (tx !== null) { mx += (tx - mx) * .1; my += (ty - my) * .1; }
-      lift += ((tx !== null ? 1 : 0) - lift) * .04;
-      const r = btn.getBoundingClientRect();
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      const hill = Math.max(0, energy) * .35;
+      if (tx !== null) { mx += (tx - mx) * ease(.1); my += (ty - my) * ease(.1); }
+      lift += ((tx !== null ? 1 : 0) - lift) * ease(tx !== null ? .04 : .12);
+      power += ((tx !== null ? 1 : 0) - power) * ease(.12); // síla vln, mimo mapu rychle doznějí
+      if (power < .02) ripples.length = 0;
       for (let i = ripples.length - 1; i >= 0; i--) if (now - ripples[i].t0 > 2600) ripples.splice(i, 1);
-      const rs = ripples.map((q) => { const age = (now - q.t0) / 1000; return { x: q.x, y: q.y, front: age * 380, a: q.a * Math.exp(-age * 1.6) }; });
+      const rs = ripples.map((q) => { const age = (now - q.t0) / 1000; return { x: q.x, y: q.y, front: age * 380, a: q.a * power * Math.exp(-age * 1.6) }; });
 
       // výškové pole: dvě oktávy šumu, každá se posouvá jinam → terén se pomalu přelévá
       const s1 = 1 / 560, s2 = 1 / 230;
@@ -140,8 +145,6 @@
           // kopec pod kurzorem
           const dx = x - mx, dy = y - my, dd = dx * dx + dy * dy;
           if (lift > .01 && dd < 160000) v += lift * .55 * Math.exp(-dd / 17000);
-          // kopec pod tlačítkem při najetí
-          if (hill > .01) { const bx = x - cx, by = y - cy; v += hill * Math.exp(-(bx * bx + by * by) / 30000); }
           // vlny od pohybu
           for (const q of rs) {
             const qx = x - q.x, qy = y - q.y, z = Math.sqrt(qx * qx + qy * qy) - q.front;
@@ -173,15 +176,12 @@
           }
         }
       }
-      c.strokeStyle = `rgba(${ink},${.27 + Math.max(0, energy) * .06})`;
+      c.strokeStyle = `rgba(${ink},.27)`;
       c.lineWidth = 1.1;
       c.stroke();
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
-    return { hot: (v) => { if (v > 2 && target <= 2) { ripple(cx0(), cy0(), .6); } target = v; } };
-    function cx0() { const r = btn.getBoundingClientRect(); return r.left + r.width / 2; }
-    function cy0() { const r = btn.getBoundingClientRect(); return r.top + r.height / 2; }
   };
 
   const askGate = () => new Promise((resolve) => {
@@ -189,12 +189,9 @@
     gate.hidden = false;
     gate.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: "cubic-bezier(.2,.7,.2,1)" });
     const btn = intro.querySelector(".intro-enter");
-    btn.focus({ preventScroll: true, focusVisible: false });
     // magnetické tlačítko: táhne se ke kurzoru, světlá výplň vyjede z místa, kde kurzor vjel do kruhu
     const core = btn.querySelector(".enter-core");
-    const waves = gateWaves(gate.querySelector(".gate-bg"), btn);
-    btn.addEventListener("pointerenter", () => waves.hot(1));
-    btn.addEventListener("pointerleave", () => waves.hot(0));
+    gateWaves(gate.querySelector(".gate-bg"));
     const magnet = (e) => {
       if (!gating || e.pointerType === "touch") return;
       // nad „bez zvuku“ se tlačítko nepřitahuje, jinak by na něj vjelo
@@ -217,12 +214,12 @@
       if (!gating) return;
       gating = false;
       gateDone = performance.now();
-      waves.hot(withSound ? 2.5 : -.6);
+      if (withSound) btn.classList.add("stisk"); // klávesa se zamáčkne (js/brana3d.js)
       // se zvukem: počkáme, až prohlížeč zvuk opravdu pustí, a zahrajeme úvodní akord
       const ready = withSound
-        ? snd.set(true, true, true).then(() => play("enter"))
+        ? snd.set(true, true, true).then(() => { play("keyDown", { big: true }); play("enter"); })
         : (snd.set(false, false), snd.setMusic?.(false, false), Promise.resolve()); // „bez zvuku“ (i bez hudby) jen pro tuto návštěvu
-      const fade = gate.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.92)" }], { duration: 260, easing: "ease-in", fill: "forwards" }).finished;
+      const fade = wait(withSound ? 230 : 0).then(() => gate.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.92)" }], { duration: 260, easing: "ease-in", fill: "forwards" }).finished);
       // logo vyletí, až doznívá úvodní akord (max. 1 s čekání na zvuk)
       Promise.all([fade, Promise.race([ready, wait(1000)])]).then(() => wait(withSound ? 220 : 0)).then(() => { gate.remove(); resolve(); });
     };
@@ -236,22 +233,12 @@
     { duration: 400, delay: 80 * i, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" },
   ));
 
-  // Počítadlo 000 → 100 a čára průběhu, s mírným zpomalením na konci
-  const counter = (dur) => new Promise((resolve) => {
-    const start = performance.now();
-    let step = -1;
-    const tick = (now) => {
-      const p = Math.min((now - start) / dur, 1);
-      const e = 1 - Math.pow(1 - p, 3);
-      count.textContent = String(Math.round(e * 100)).padStart(3, "0");
-      // tiché pípnutí po každých 10 %, čím dál výš
-      const s = Math.floor(e * 10);
-      if (s !== step) { step = s; play("count", { p: e }); }
-      bar.style.transform = `scaleX(${e})`;
-      if (p < 1 && !finished) requestAnimationFrame(tick); else resolve();
-    };
-    requestAnimationFrame(tick);
-  });
+  // 3D klávesa (js/brana3d.js) se načítá zvlášť: chvilku na ni počkáme, ať před ní neblikne záložní kulaté tlačítko
+  const gateReady = () => {
+    const btn = intro.querySelector(".intro-enter");
+    if (btn.classList.contains("is-3d")) return Promise.resolve();
+    return Promise.race([new Promise((r) => btn.addEventListener("brana-hotova", r, { once: true })), wait(1800)]);
+  };
 
   // Přílet loga: z obří zkosené plochy na malé a rovné; ozvěny letí se zpožděním
   const flyFrames = [
@@ -349,8 +336,7 @@
   fontsReady
     .then(async () => {
       showUi();
-      if (needGate) { await counter(1300); await askGate(); }
-      else counter(FLY);
+      if (needGate) { await gateReady(); await askGate(); }
       safety();
       return fly();
     })

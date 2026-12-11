@@ -729,69 +729,250 @@ function kostky() {
 }
 
 function orez() {
-  // fotka, ze které při najetí zmizí pozadí: zůstane jen postava na průhledné šachovnici
+  // Fotka psa v horách. Děj: skener přejede fotku a pozadí se za ním rozsype na čtverečky → pes vyskočí
+  // z fotky do 3D a dostane bílý obrys → ořezové rohy se stáhnou a fotka se ořízne na čtverec → všechno se vrátí.
   const root = new THREE.Group();
-  const W = 1.9, H = 1.3;
-  const bgTex = canvasTex(512, 350, (g, w, h) => {
+  const W = 1.9, H = 1.36, DOGX = -0.14;
+  const bgTex = canvasTex(1024, 733, (g, w, h) => {
     const sky = g.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, "#2b3d8f"); sky.addColorStop(0.55, "#e0739a"); sky.addColorStop(1, "#ffb36b");
+    sky.addColorStop(0, "#27398f"); sky.addColorStop(0.5, "#d2699c"); sky.addColorStop(0.8, "#ffb36b");
     g.fillStyle = sky; g.fillRect(0, 0, w, h);
-    g.fillStyle = "#ffe6a6"; g.beginPath(); g.arc(w * 0.8, h * 0.36, 34, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#3b2a5c";
-    g.beginPath(); g.moveTo(0, h); g.lineTo(0, h * 0.62); g.lineTo(w * 0.22, h * 0.42); g.lineTo(w * 0.42, h * 0.66); g.lineTo(w * 0.58, h * 0.5); g.lineTo(w * 0.8, h * 0.7); g.lineTo(w, h * 0.55); g.lineTo(w, h); g.fill();
-    g.fillStyle = "#1f1736";
-    g.beginPath(); g.moveTo(0, h); g.lineTo(0, h * 0.8); g.lineTo(w * 0.3, h * 0.7); g.lineTo(w * 0.55, h * 0.85); g.lineTo(w * 0.8, h * 0.74); g.lineTo(w, h * 0.82); g.lineTo(w, h); g.fill();
+    const glow = g.createRadialGradient(w * 0.8, h * 0.34, 20, w * 0.8, h * 0.34, 190);
+    glow.addColorStop(0, "rgba(255,236,180,.8)"); glow.addColorStop(1, "rgba(255,236,180,0)");
+    g.fillStyle = glow; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#fff0c4"; g.beginPath(); g.arc(w * 0.8, h * 0.34, 62, 0, 7); g.fill();
+    const hills = (color, ys) => {
+      g.fillStyle = color; g.beginPath(); g.moveTo(0, h);
+      ys.forEach((y, i) => g.lineTo((i / (ys.length - 1)) * w, y * h));
+      g.lineTo(w, h); g.fill();
+    };
+    hills("#8a4f86", [0.58, 0.44, 0.56, 0.4, 0.55, 0.47, 0.6, 0.5]);
+    hills("#54346f", [0.7, 0.6, 0.72, 0.58, 0.7, 0.74, 0.6, 0.68]);
+    hills("#2c1f4c", [0.82, 0.78, 0.86, 0.8, 0.9, 0.84, 0.78, 0.84]);
   });
-  const checkTex = canvasTex(384, 264, (g, w, h) => {
-    const n = 24;
-    for (let y = 0; y < h; y += n) for (let x = 0; x < w; x += n) {
-      g.fillStyle = ((x + y) / n) % 2 ? "#d9d9de" : "#f4f4f6"; g.fillRect(x, y, n, n);
+  const checkTex = canvasTex(512, 512, (g, w) => {
+    const n = 32;
+    for (let y = 0; y < w; y += n) for (let x = 0; x < w; x += n) {
+      g.fillStyle = ((x + y) / n) % 2 ? "#c9ccd3" : "#e9ebef"; g.fillRect(x, y, n, n);
     }
   });
-  // postava: hlava a ramena v mikině
-  const personTex = canvasTex(256, 300, (g, w, h) => {
-    const body = g.createLinearGradient(0, 150, 0, h);
-    body.addColorStop(0, "#5eeaa0"); body.addColorStop(1, "#2a9d68");
-    g.fillStyle = body;
-    g.beginPath(); g.moveTo(18, h); g.bezierCurveTo(18, 200, 60, 170, 128, 170); g.bezierCurveTo(196, 170, 238, 200, 238, h); g.fill();
-    g.fillStyle = "#e9b48a"; g.fillRect(108, 130, 40, 50);
-    g.beginPath(); g.ellipse(128, 100, 52, 62, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#3a2a22";
-    g.beginPath(); g.ellipse(128, 66, 56, 36, 0, Math.PI, Math.PI * 2); g.fill();
-    g.fillRect(72, 60, 112, 16);
-  });
-  const frame = new THREE.Mesh(new RoundedBoxGeometry(W + 0.12, H + 0.12, 0.06, 3, 0.025), mat("#e9e7ee", { roughness: 0.6 }));
-  const check = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: checkTex, toneMapped: false }));
-  check.position.z = 0.031;
-  const bgMat = new THREE.MeshBasicMaterial({ map: bgTex, toneMapped: false, transparent: true });
-  const bg = new THREE.Mesh(new THREE.PlaneGeometry(W, H), bgMat);
-  bg.position.z = 0.033;
-  const person = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.92), new THREE.MeshBasicMaterial({ map: personTex, toneMapped: false, transparent: true }));
-  person.position.set(-0.2, -H / 2 + 0.46, 0.04);
-  // „skener“: zelená linka, která přejede přes fotku, když se pozadí maže
-  const scan = new THREE.Mesh(new THREE.PlaneGeometry(0.03, H + 0.06), new THREE.MeshBasicMaterial({ color: "#5eeaa0", toneMapped: false, transparent: true }));
-  scan.position.z = 0.05;
-  const pic = new THREE.Group();
-  pic.add(frame, check, bg, person, scan);
-  pic.rotation.x = -0.28;
-  pic.position.y = 0.15;
-  root.add(pic);
-  root.add(softShadow(3.4, -0.75));
+  checkTex.wrapS = checkTex.wrapT = THREE.RepeatWrapping;
 
-  let k = 0;
+  const pic = new THREE.Group();
+  pic.rotation.x = -0.2;
+  root.add(pic);
+
+  // podklad: bílá deska + šachovnice (průhledno); při ořezu se zužuje, proto šachovnice mění i výřez textury
+  const frame = new THREE.Mesh(new RoundedBoxGeometry(1, 1, 0.07, 4, 0.03), mat("#f1eff5", { roughness: 0.6 }));
+  const check = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: checkTex, toneMapped: false }));
+  check.position.z = 0.037;
+  pic.add(frame, check);
+
+  // pozadí fotky rozřezané na čtverečky (jedna geometrie, body se počítají při rozpadu)
+  const NX = 20, NY = 14, N = NX * NY;
+  const cw = W / NX, ch = H / NY;
+  const pos = new Float32Array(N * 12), uv = new Float32Array(N * 8), index = [];
+  const cells = [];
+  for (let j = 0, c = 0; j < NY; j++) for (let i = 0; i < NX; i++, c++) {
+    cells.push({ x: -W / 2 + (i + 0.5) * cw, y: -H / 2 + (j + 0.5) * ch, d: Math.random() * 0.22, a: Math.random() * 6.28, s: 0.6 + Math.random() * 0.8 });
+    const u0 = i / NX, u1 = (i + 1) / NX, v0 = j / NY, v1 = (j + 1) / NY;
+    uv.set([u0, v0, u1, v0, u1, v1, u0, v1], c * 8);
+    const q = c * 4;
+    index.push(q, q + 1, q + 2, q, q + 2, q + 3);
+  }
+  const tiles = new THREE.BufferGeometry();
+  tiles.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  tiles.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  tiles.setIndex(index);
+  const photo = new THREE.Mesh(tiles, new THREE.MeshBasicMaterial({ map: bgTex, toneMapped: false, side: THREE.DoubleSide }));
+  photo.frustumCulled = false;
+  pic.add(photo);
+  let lastK = -1;
+  function breakUp(k) {
+    if (k === lastK) return;
+    lastK = k;
+    const x = -W / 2 + (W + 0.75) * k; // kam dojel skener
+    const hw = cw / 2 + 0.0015, hh = ch / 2 + 0.0015;
+    cells.forEach((c, n) => {
+      const p = clamp01((x - c.x - c.d) / 0.5), o = p * p, sc = 1 - p;
+      const ca = Math.cos(c.a * o), sa = Math.sin(c.a * o), tilt = Math.cos(o * 5 * c.s);
+      const cx = c.x + o * 0.5 * c.s, cy = c.y + o * 0.35 * Math.sin(c.a), cz = 0.041 + o * 0.75 * c.s;
+      [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].forEach(([dx, dy], m) => {
+        const px = dx * sc * tilt, py = dy * sc, i = n * 12 + m * 3;
+        pos[i] = cx + px * ca - py * sa; pos[i + 1] = cy + px * sa + py * ca; pos[i + 2] = cz;
+      });
+    });
+    tiles.attributes.position.needsUpdate = true;
+  }
+
+  // skener: svítící zelená čára se závojem za sebou
+  const scan = new THREE.Group();
+  const beamTex = canvasTex(64, 4, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, "rgba(94,234,160,0)"); gr.addColorStop(1, "rgba(94,234,160,.75)");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+  const veil = new THREE.Mesh(new THREE.PlaneGeometry(0.4, H), new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, depthWrite: false, toneMapped: false }));
+  veil.position.x = -0.2;
+  const line = new THREE.Mesh(new THREE.BoxGeometry(0.028, H + 0.16, 0.028), new THREE.MeshBasicMaterial({ color: "#7dffbd", toneMapped: false }));
+  scan.add(veil, line);
+  scan.position.z = 0.07;
+  pic.add(scan);
+
+  // ořezové rohy
+  const cornerMat = mat("#12a868", { roughness: 0.5, clearcoat: 0, emissive: "#12a868", emissiveIntensity: 0.25 });
+  const corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([sx, sy]) => {
+    const g = new THREE.Group();
+    const L = 0.24, T = 0.055;
+    const a = new THREE.Mesh(new RoundedBoxGeometry(L, T, T, 3, 0.02), cornerMat);
+    const b = new THREE.Mesh(new RoundedBoxGeometry(T, L, T, 3, 0.02), cornerMat);
+    a.position.x = -sx * (L - T) / 2; b.position.y = -sy * (L - T) / 2;
+    g.add(a, b);
+    g.userData = { sx, sy };
+    pic.add(g);
+    return g;
+  });
+
+  // ---------- pes ----------
+  const dog = new THREE.Group();
+  const fur = mat("#c4611a", { roughness: 0.85, clearcoat: 0 }), cream = mat("#e9d2ae", { roughness: 0.9, clearcoat: 0 });
+  const dark = mat("#231815", { roughness: 0.25, clearcoat: 0.8 }), green = mat("#0f9d63"), pink = mat("#d8485c");
+  const ball = new THREE.SphereGeometry(1, 32, 24);
+  const dome = new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+  const add = (parent, geo, m, p, s, r) => {
+    const o = new THREE.Mesh(geo, m);
+    o.position.set(...p); o.scale.set(...(Array.isArray(s) ? s : [s, s, s]));
+    if (r) o.rotation.set(...r);
+    parent.add(o);
+    return o;
+  };
+  add(dog, dome, fur, [0, 0, 0], [0.43, 0.56, 0.3]);
+  add(dog, dome, cream, [0, 0, 0.09], [0.25, 0.48, 0.25]);
+  const collar = add(dog, new THREE.TorusGeometry(0.235, 0.05, 14, 40), green, [0, 0.45, 0.03], 1, [Math.PI / 2 - 0.12, 0, 0]);
+  add(dog, ball, mat("#e0a020", { roughness: 0.3, metalness: 0.3 }), [0, 0.39, 0.29], [0.06, 0.06, 0.03]);
+  const paws = [-1, 1].map((s) => add(dog, ball, cream, [s * 0.25, 0.04, 0.3], [0.115, 0.09, 0.13]));
+  const head = new THREE.Group();
+  head.position.set(0, 0.74, 0.06);
+  dog.add(head);
+  add(head, ball, fur, [0, 0.02, 0], [0.38, 0.335, 0.31]);
+  for (const s of [-1, 1]) {
+    add(head, ball, cream, [s * 0.15, -0.1, 0.13], [0.185, 0.15, 0.17]); // tváře
+    add(head, ball, cream, [s * 0.14, 0.165, 0.245], [0.055, 0.036, 0.03]); // obočí
+  }
+  add(head, ball, cream, [0, -0.09, 0.26], [0.135, 0.105, 0.14]); // čumák
+  add(head, ball, dark, [0, -0.03, 0.385], [0.06, 0.044, 0.04]);
+  const tongue = add(head, ball, pink, [0, -0.2, 0.31], [0.055, 0.085, 0.025], [0.25, 0, 0]);
+  const eyes = [-1, 1].map((s) => {
+    const e = new THREE.Group();
+    e.position.set(s * 0.145, 0.06, 0.27);
+    add(e, ball, dark, [0, 0, 0], [0.046, 0.054, 0.035]);
+    add(e, ball, new THREE.MeshBasicMaterial({ color: "#fff" }), [0.014, 0.02, 0.031], 0.014);
+    head.add(e);
+    return e;
+  });
+  const ears = [-1, 1].map((s) => {
+    const e = new THREE.Group();
+    e.position.set(s * 0.235, 0.23, -0.02);
+    e.rotation.z = -s * 0.3;
+    const cone = new THREE.ConeGeometry(0.14, 0.29, 28);
+    add(e, cone, fur, [0, 0.1, 0], [1, 1, 0.6]);
+    add(e, cone, cream, [0, 0.08, 0.045], [0.6, 0.7, 0.4]);
+    head.add(e);
+    return e;
+  });
+  // bílý obrys kolem vystřiženého psa: zvětšené kopie kreslené pod ním
+  const uOut = { value: 0 };
+  const outMat = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false, side: THREE.BackSide, depthWrite: false });
+  outMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uOut = uOut;
+    sh.vertexShader = "uniform float uOut;\n" + sh.vertexShader.replace("#include <project_vertex>",
+      "#include <project_vertex>\n vec2 outDir = normalize((normalMatrix * normal).xy + vec2(1e-5));\n mvPosition.xy += outDir * uOut;\n gl_Position = projectionMatrix * mvPosition;");
+  };
+  const solids = [];
+  dog.traverse((o) => { if (o.isMesh) solids.push(o); });
+  solids.forEach((o) => {
+    o.renderOrder = 3;
+    if (![fur, cream].includes(o.material)) return;
+    const c = new THREE.Mesh(o.geometry, outMat);
+    c.renderOrder = 2;
+    o.add(c);
+  });
+  // stín psa na desce
+  const dogShadow = softShadow(1.5, 0);
+  dogShadow.rotation.x = 0;
+  dogShadow.material = dogShadow.material.clone();
+  dogShadow.renderOrder = 1;
+  dogShadow.position.set(DOGX + 0.05, -0.2, 0.043);
+  pic.add(dogShadow);
+  dog.position.x = DOGX;
+  pic.add(dog);
+  const floor = softShadow(3.4, -0.86);
+  floor.material = floor.material.clone();
+  floor.renderOrder = -1;
+  root.add(floor);
+  // stíny se musí nakreslit před obrysem, jinak by ho zašedily → vlastní míchání, které je pustí mezi neprůhledné
+  for (const m of [floor.material, dogShadow.material]) {
+    m.transparent = false;
+    m.blending = THREE.CustomBlending;
+    m.blendSrcAlpha = THREE.OneFactor;
+    m.blendDstAlpha = THREE.OneMinusSrcAlpha;
+  }
+
+  // ---------- děj ----------
+  const LOOP = 9.5, SCAN0 = 1.2, SCAN1 = 2.9, POP = 2.5, CROP = 3.9, HOLD = 7.0, BACK = 8.4;
+  const smooth = (a, b, t) => { const x = clamp01((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+  const spring = (t) => (t <= 0 ? 0 : 1 - Math.exp(-5.5 * t) * Math.cos(9 * t)); // vyskočí, přestřelí a ustálí se
+  let T = reduceMotion ? 5.5 : 0, was = 0;
   return {
-    root, cam: [0, 1.0, 5.0],
+    root, cam: [0, 0.72, 4.85],
     update(t, dt, act) {
-      // v klidu se pozadí občas samo „odstraní“ a vrátí, při najetí zmizí a zůstane pryč
-      const idle = reduceMotion ? 0 : clamp01(Math.sin(t * 0.7) * 2.2 - 1.2);
-      k = damp(k, Math.max(act, idle), 4, dt);
-      bgMat.opacity = 1 - k;
-      person.position.z = 0.04 + k * 0.22;
-      person.scale.setScalar(1 + k * 0.06);
-      scan.position.x = -W / 2 + W * k;
-      scan.material.opacity = Math.sin(Math.PI * k) * 0.95;
-      root.rotation.y = Math.sin(t * 0.45) * 0.22;
-      pic.position.y = 0.15 + Math.sin(t * 1.1) * 0.04;
+      if (!reduceMotion) {
+        // najetí spustí děj znovu od skenu, a dokud je myš na projektu, zůstane pes vystřižený
+        if (act > 0.3 && was <= 0.3 && (T < SCAN0 || T > HOLD)) T = SCAN0;
+        was = act;
+        T += dt;
+        if (act > 0.5 && T > HOLD - 0.1) T = HOLD - 0.1;
+        if (T > LOOP) T -= LOOP;
+      }
+      const back = smooth(HOLD, BACK, T); // 0 → 1 návrat do původní fotky
+      const cut = T < HOLD ? smooth(SCAN0, SCAN1, T) : 1 - smooth(HOLD + 0.2, BACK, T);
+      const pop = T < HOLD ? spring(T - POP) : 1 - back;
+      const handles = T < HOLD ? spring((T - CROP) * 1.1) : 1 - back;       // rohy se stáhnou,
+      const crop = T < HOLD ? spring((T - CROP - 0.45) * 1.4) : 1 - back;   // deska je hned dožene
+
+      breakUp(cut);
+      scan.visible = T > SCAN0 - 0.1 && T < SCAN1 - 0.2;
+      scan.position.x = -W / 2 + (W + 0.75) * cut;
+      if (scan.position.x > W / 2) scan.visible = false;
+      veil.scale.x = Math.max(0.01, Math.min(1, (W * 1.39 * cut) / 0.4)); // na začátku závoj nekouká z fotky ven
+      veil.position.x = -0.2 * veil.scale.x;
+
+      // výřez: z celé fotky (W × H) na čtverec kolem psa, střed se přitom posune na psa
+      const w = W + (H - W) * crop, cx = DOGX * crop;
+      frame.scale.set(w + 0.12, H + 0.12, 1); frame.position.x = cx;
+      check.scale.set(w, H, 1); check.position.x = cx;
+      checkTex.repeat.set(w / 2.3, H / 2.3);
+      checkTex.offset.set((cx - w / 2) / 2.3, 0);
+      const hw = W + (H - W) * handles, hx = DOGX * handles;
+      corners.forEach((c) => c.position.set(hx + c.userData.sx * (hw / 2 + 0.05), c.userData.sy * (H / 2 + 0.05), 0.07));
+      pic.scale.setScalar(1 + crop * 0.12); // čtverec je užší, tak se přiblíží
+      pic.position.x = -cx;
+
+      // pes: ve fotce je skoro placatý, pak vystoupí do prostoru
+      const look = Math.sin(t * 1.1) * pop;
+      dog.scale.set(1 + pop * 0.09, 1 + pop * 0.09, 0.1 + pop * 0.95);
+      dog.position.set(DOGX, -H / 2 - pop * 0.03, 0.05 + pop * 0.36);
+      dog.rotation.z = Math.sin(Math.max(0, T - POP) * 14) * 0.1 * Math.exp(-Math.max(0, T - POP) * 2.5) * (T > POP && T < HOLD ? 1 : 0);
+      head.rotation.set(0, look * 0.3, Math.sin(t * 0.8) * 0.09 * pop);
+      ears.forEach((e, i) => { e.rotation.z = (i ? -1 : 1) * 0.3 + Math.sin(t * 9 + i) * 0.1 * Math.max(0, Math.sin(t * 0.9 + i * 0.7) - 0.75) * 4 * pop; });
+      const blink = (t % 3.4) < 0.14 ? 0.12 : 1;
+      eyes.forEach((e) => { e.scale.y = blink; });
+      tongue.position.y = -0.17 - 0.035 * pop + Math.sin(t * 8) * 0.012 * pop;
+      uOut.value = 0.032 * clamp01(pop);
+      dogShadow.material.opacity = 0.85 * clamp01(pop);
+
+      root.rotation.y = -0.06 + Math.sin(t * 0.45) * 0.2;
+      pic.position.y = 0.06 + Math.sin(t * 1.1) * 0.03;
     },
   };
 }

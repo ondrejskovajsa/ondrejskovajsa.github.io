@@ -44,10 +44,11 @@ body::before {
   position: fixed; inset: 0; z-index: 1000;
   background: var(--accent);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .intro-px { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* Popisky v rozích, počítadlo a čára průběhu */
+/* Popisky v rozích */
 .intro-ui {
   position: absolute; inset: 0; pointer-events: none;
   font: 500 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase;
@@ -55,12 +56,7 @@ body::before {
 }
 .intro-ui > span { position: absolute; opacity: 0; }
 .intro-tl { top: 24px; left: 24px; }
-.intro-tr { top: 24px; right: 24px; }
-.intro-br { bottom: 30px; right: 24px; }
-.intro-bl { bottom: 30px; left: 24px; font-size: clamp(40px, 7vw, 84px); letter-spacing: -.04em; line-height: .8; }
-.intro-bar { left: 24px; right: 24px; bottom: 16px; height: 2px; background: rgba(11, 11, 12, .18); }
-.intro-bar i { display: block; height: 100%; width: 100%; background: var(--bg); transform: scaleX(0); transform-origin: left; }
-@media (max-width: 600px) { .intro-tr, .intro-br { display: none; } }
+.intro-br { bottom: max(24px, env(safe-area-inset-bottom)); right: 24px; }
 
 /* Brána „Vstoupit“: kliknutí zapne zvuk pro celé intro (prohlížeč jinak zvuk nepustí) */
 .intro-gate {
@@ -133,7 +129,13 @@ body::before {
 .intro-enter:focus-visible .enter-core { outline: 2px solid var(--bg); outline-offset: 6px; }
 @keyframes enter-spin { to { rotate: 360deg; } }
 @keyframes enter-eq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+/* 3D klávesa (js/brana3d.js): plátno přesahuje tlačítko kvůli stínu a náklonu */
+.intro-enter.is-3d { width: clamp(230px, 40vmin, 360px); aspect-ratio: 1.16; translate: none; } /* posun za myší jen u kulatého tlačítka, 3D klávesa se naklání sama (posun po zlomcích pixelu dělal neklidné hrany) */
+.intro-enter.is-3d .enter-core { display: none; }
+.intro-enter.is-3d:focus-visible { outline: 2px solid var(--bg); outline-offset: 14px; border-radius: 28px; }
+.enter-3d { position: absolute; left: 50%; top: 50%; width: 172%; aspect-ratio: 1.15; translate: -50% -50%; pointer-events: none; }
 .intro-mute {
+  display: inline-flex; align-items: center; gap: 9px;
   font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
   color: var(--bg); background: rgba(255, 255, 255, .12); cursor: pointer;
   margin-top: clamp(26px, 5vmin, 46px); padding: 13px 22px; border: 1.5px solid var(--bg); border-radius: 999px;
@@ -208,11 +210,16 @@ p { margin: 0; }
 .top-in { display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .logo-mark {
-  display: block; width: 44px; height: 29px; flex: none; overflow: visible;
+  position: relative; display: block; width: 52px; height: 34px; flex: none;
   fill: var(--text);
   transition: fill .25s ease, transform .7s cubic-bezier(.5, 0, .2, 1);
 }
-.logo:hover .logo-mark { fill: var(--accent); transform: perspective(300px) rotateY(360deg); }
+.logo-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.logo:hover .logo-mark { fill: var(--accent); }
+.logo:hover .logo-mark:not(.is-3d) { transform: perspective(300px) rotateY(360deg); }
+/* 3D logo (js/logo3d.js): plátno přesahuje okraje, aby se při otáčení neořízlo; ploché logo je jen záloha */
+.logo-3d { position: absolute; left: -35%; top: -50%; width: 170%; height: 200%; pointer-events: none; }
+.logo-mark.is-3d svg { visibility: hidden; }
 .logo-name { font-weight: 500; font-size: 15px; }
 .nav { display: flex; align-items: center; gap: 6px; }
 .nav a {
