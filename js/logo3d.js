@@ -1,5 +1,5 @@
 // 3D logo v hlavičce: bílá písmena O a S z index.html vytažená do hloubky.
-// Samo se pořád otáčí dokola, při najetí (a po dosednutí z úvodu) se roztočí rychleji.
+// Samo se pořád otáčí z boku na bok (vždy čelem k nám), při najetí (a po dosednutí z úvodu) se roztočí rychleji.
 // Když WebGL nejde, zůstane pod ním původní ploché logo.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -27,7 +27,7 @@ function init() {
   const key = new THREE.DirectionalLight("#fff", 1.7);
   key.position.set(-60, 90, 120);
   scene.add(key);
-  const back = new THREE.DirectionalLight("#fff", 1.7); // ať je stejně světlé i zezadu
+  const back = new THREE.DirectionalLight("#fff", 1.7); // světlo zezadu na boky
   back.position.set(60, 90, -120);
   scene.add(back);
 
@@ -75,12 +75,13 @@ function init() {
   resize();
 
   // ---------- pohyb ----------
-  const IDLE = 1, FAST = 4, KICK = 11;      // rychlost otáčení v rad/s: v klidu (otočka za ~6 s), při najetí, po kliknutí / z úvodu
+  const IDLE = 1, FAST = 4, KICK = 11;      // rychlost otáčení v rad/s: v klidu (z boku na bok ~3 s), při najetí, po kliknutí / z úvodu
   let angle = -0.52, speed = IDLE, hover = 0, hoverTo = 0, ty = 0, py = 0;
   const spin = () => { speed = KICK; };
 
   function pose(t) {
-    logo.rotation.x = 0.16 + py * 0.2 + Math.sin(t * 0.9) * 0.05;
+    // náklon se směrem k boku narovná, aby oba boky vypadaly stejně a přeskok mezi nimi nebyl vidět
+    logo.rotation.x = (0.16 + py * 0.2 + Math.sin(t * 0.9) * 0.05) * Math.cos(angle);
     logo.rotation.y = angle;
     logo.scale.setScalar(1 + hover * 0.06);
     paint(O, WHITE, ORANGE, hover); // při najetí zoranžoví
@@ -115,13 +116,15 @@ function init() {
   let last = performance.now();
   const loop = (now) => {
     requestAnimationFrame(loop);
+    if (now - last < 10.5) return; // rychlé monitory: stačí 60–90 snímků za vteřinu
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (root.classList.contains("intro-on") && !root.classList.contains("intro-out")) return; // pod úvodem není vidět
     py += (ty - py) * Math.min(1, dt * 5);
     hover += (hoverTo - hover) * Math.min(1, dt * 9);
     speed += ((hoverTo ? FAST : IDLE) - speed) * Math.min(1, dt * 2.5);
-    angle = (angle + speed * dt) % (Math.PI * 2);
+    angle += speed * dt;
+    if (angle > Math.PI / 2) angle -= Math.PI; // na boku přeskočí na druhý bok, takže písmena nikdy nejsou vidět zezadu (zrcadlově)
     draw(now / 1000);
   };
   requestAnimationFrame(loop);

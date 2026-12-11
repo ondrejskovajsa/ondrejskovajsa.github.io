@@ -15,7 +15,7 @@ try {
 } catch {
   document.documentElement.classList.add("no-3d-models");
 }
-if (renderer && boxes.length) init();
+if (renderer && boxes.length) { renderer.debug.checkShaderErrors = false; init(); }
 
 // ---------- pomocníci ----------
 const ease = (t) => 1 - Math.pow(1 - t, 3);
@@ -1252,7 +1252,10 @@ async function init() {
 
   let running = false;
   const clock = new THREE.Clock();
-  function frame() {
+  let posl = 0;
+  function frame(now) {
+    if (now - posl < 10.5) { requestAnimationFrame(frame); return; } // rychlé monitory: stačí 60–90 snímků za vteřinu
+    posl = now;
     const dt = Math.min(clock.getDelta(), 0.05);
     let any = false;
     for (const v of views) {
@@ -1275,13 +1278,16 @@ async function init() {
     es.forEach((e) => { views.find((v) => v.box === e.target).visible = e.isIntersecting; });
     start();
   }, { rootMargin: "120px" });
-  views.forEach((v) => io.observe(v.box));
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
-  new ResizeObserver(resize).observe(boxes[0]);
-  resize();
-  // první snímek všech (i neviditelných), ať při rychlém posunu nebliká prázdné místo
-  views.forEach((v) => { v.m.update(v.t, 0, 0); draw(v); });
-  document.documentElement.classList.add("models-ready");
+  // shadery se zkompilují na pozadí (stránka mezitím nezamrzne), pak se teprve kreslí
+  Promise.all(views.map((v) => renderer.compileAsync(v.scene, v.camera))).catch(() => {}).then(() => {
+    views.forEach((v) => io.observe(v.box));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
+    // první snímek všech (i neviditelných), ať při rychlém posunu nebliká prázdné místo
+    views.forEach((v) => v.m.update(v.t, 0, 0));
+    new ResizeObserver(resize).observe(boxes[0]);
+    resize();
+    document.documentElement.classList.add("models-ready");
+  });
 }
 
 // ---------- velký štos oken v přepínači webů (sekce Práce, položka 01) ----------
@@ -1289,6 +1295,7 @@ async function init() {
 function initVelky(stage) {
   let r;
   try { r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { stage.classList.remove("is-3d"); return; }
+  r.debug.checkShaderErrors = false;
   r.setClearColor(0x000000, 0);
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1341,8 +1348,11 @@ function initVelky(stage) {
     });
   }
   const clock = new THREE.Clock();
-  const frame = () => {
+  let posl = 0;
+  const frame = (now) => {
     raf = 0;
+    if (now - posl < 10.5) { raf = requestAnimationFrame(frame); return; }
+    posl = now;
     const dt = Math.min(clock.getDelta(), 0.05);
     t += reduceMotion ? 0 : dt;
     act = damp(act, hover ? 1.15 : 1, 5, dt);
@@ -1354,11 +1364,13 @@ function initVelky(stage) {
     if (visible && !document.hidden) raf = requestAnimationFrame(frame);
   };
   const go = () => { if (!raf && visible && !document.hidden) { clock.getDelta(); raf = requestAnimationFrame(frame); } };
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; go(); }, { rootMargin: "100px" }).observe(stage);
-  document.addEventListener("visibilitychange", go);
   m.update(0, 0, act);
   tilt.rotation.set(rx, ry, 0);
-  r.render(scene, cam);
+  r.compileAsync(scene, cam).catch(() => {}).then(() => {
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; go(); }, { rootMargin: "100px" }).observe(stage);
+    document.addEventListener("visibilitychange", go);
+    r.render(scene, cam);
+  });
 }
 const velkyStage = document.querySelector(".kr-okno");
 // Velké snímky (2048 px) se stahují, až když se karusel blíží k obrazovce

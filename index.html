@@ -74,11 +74,14 @@
   }
   </script>
   <meta name="theme-color" content="#0b0b0c">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=42">
+  <link rel="stylesheet" href="css/style.css?v=45">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
   </script>
@@ -224,10 +227,37 @@
             </div>
           </li>
 
+          <li class="wk wk-galerie" style="--c:120,190,255">
+            <div class="gl-uvod">
+              <span class="wk-num" aria-hidden="true">02</span>
+              <div class="wk-body">
+                <h3>3D modely</h3>
+                <p class="wk-text">Modely, které se dají prozkoumat přímo v&nbsp;prohlížeči. U&nbsp;domu přepnete počasí a&nbsp;denní dobu, auto přebarvíte a&nbsp;rozložíte na díly, hodinky ukazují váš čas.</p>
+                <p class="wk-stack">Blender · Three.js · GLSL</p>
+              </div>
+            </div>
+            <div class="galerie" id="galerie" role="region" aria-label="3D modely">
+              <div class="gl-okno" tabindex="0" role="group" aria-label="3D model, tažením nebo šipkami ho otočíte">
+                <img class="gl-plakat" src="assets/3d/dum.webp?v=3" alt="3D model domu v krajině za soumraku" width="1600" height="860" loading="lazy" decoding="async">
+                <p class="gl-stav" aria-hidden="true"></p>
+                <p class="gl-tip" aria-hidden="true">Tažením otočíte, na tečky klikněte</p>
+                <button class="gl-cele" type="button" aria-label="Na celou obrazovku" title="Na celou obrazovku"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
+              </div>
+              <div class="gl-lista">
+                <div class="gl-sceny" role="group" aria-label="Model">
+                  <button type="button" data-scena="dum" aria-pressed="true">Dům</button>
+                  <button type="button" data-scena="auto" aria-pressed="false">Auto</button>
+                  <button type="button" data-scena="hodinky" aria-pressed="false">Hodinky</button>
+                </div>
+                <div class="gl-ovladani"></div>
+              </div>
+            </div>
+          </li>
+
           <li class="wk" style="--c:139,124,255">
             <a class="wk-link" href="https://faktury.ondrejskovajsa.cz/">
               <div class="wk-head" aria-hidden="true">
-                <span class="wk-num">02</span>
+                <span class="wk-num">03</span>
                 <div class="wk-model" data-model="faktura"><canvas></canvas></div>
               </div>
               <div class="wk-body">
@@ -243,7 +273,7 @@
           <li class="wk" style="--c:251,146,60">
             <a class="wk-link" href="https://prevodnik.ondrejskovajsa.cz/">
               <div class="wk-head" aria-hidden="true">
-                <span class="wk-num">03</span>
+                <span class="wk-num">04</span>
                 <div class="wk-model" data-model="prevod"><canvas></canvas></div>
               </div>
               <div class="wk-body">
@@ -259,7 +289,7 @@
           <li class="wk" style="--c:56,189,248">
             <a class="wk-link" href="https://paleta.ondrejskovajsa.cz/">
               <div class="wk-head" aria-hidden="true">
-                <span class="wk-num">04</span>
+                <span class="wk-num">05</span>
                 <div class="wk-model" data-model="paleta"><canvas></canvas></div>
               </div>
               <div class="wk-body">
@@ -275,7 +305,7 @@
           <li class="wk" style="--c:244,114,182">
             <a class="wk-link" href="https://kostky.ondrejskovajsa.cz/">
               <div class="wk-head" aria-hidden="true">
-                <span class="wk-num">05</span>
+                <span class="wk-num">06</span>
                 <div class="wk-model" data-model="kostky"><canvas></canvas></div>
               </div>
               <div class="wk-body">
@@ -291,7 +321,7 @@
           <li class="wk" style="--c:94,234,160">
             <a class="wk-link" href="https://orezavac.ondrejskovajsa.cz/">
               <div class="wk-head" aria-hidden="true">
-                <span class="wk-num">06</span>
+                <span class="wk-num">07</span>
                 <div class="wk-model" data-model="orez"><canvas></canvas></div>
               </div>
               <div class="wk-body">
@@ -404,8 +434,9 @@
   <script src="js/intro.js?v=14" defer></script>
   <script src="js/main.js?v=13" defer></script>
   <script src="js/brana3d.js?v=4" type="module"></script>
-  <script src="js/logo3d.js?v=6" type="module"></script>
-  <script src="js/modely.js?v=23" type="module"></script>
+  <script src="js/logo3d.js?v=8" type="module"></script>
+  <script src="js/modely.js?v=24" type="module"></script>
+  <script src="js/galerie/galerie.js?v=15" type="module"></script>
   <script type="module">
   // 3D klávesy mechanické klávesnice. Reagují na myš (najetí, kliknutí) i na skutečné psaní.
   import * as THREE from "three";

@@ -307,8 +307,8 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
 .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: clamp(32px, 4vw, 52px); }
 .sec-head p { max-width: 26em; color: var(--muted); }
 .sec-head a { color: var(--text); text-underline-offset: 3px; }
-/* poznámka pod posledním projektem (Ořezávač je vpravo, tak i ona) */
-.work-pata { max-width: 26em; margin: clamp(40px, 5vw, 64px) 0 0 auto; text-align: right; color: var(--muted); }
+/* poznámka pod posledním projektem (Ořezávač je vlevo, tak i ona) */
+.work-pata { max-width: 26em; margin: clamp(40px, 5vw, 64px) 0 0; text-align: left; color: var(--muted); }
 .work-pata a { color: var(--text); text-underline-offset: 3px; }
 
 /* ---------- Práce: cikcak seznam, u každého čísla malý 3D model (js/modely.js) ---------- */
@@ -425,6 +425,96 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
 .js .wk.reveal:nth-child(even) { transform: translateX(36px); }
 .js .wk.reveal.in { transform: none; }
 
+/* ---------- Práce: 3D modely (js/galerie/) ---------- */
+.wk.wk-galerie { width: 100%; justify-self: stretch; }
+.gl-uvod { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: clamp(18px, 3vw, 40px); margin-bottom: clamp(24px, 3vw, 36px); }
+.wk.wk-galerie .wk-body { text-align: left; justify-items: start; max-width: 34em; }
+.wk-galerie:focus-within .wk-num { color: color-mix(in srgb, rgb(var(--c)) 12%, var(--bg)); -webkit-text-stroke-color: rgb(var(--c)); }
+.gl-okno {
+  position: relative; width: 100%; aspect-ratio: 16 / 8.6; overflow: hidden; border-radius: 12px; background: #0b0b0d;
+  cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; isolation: isolate;
+}
+.gl-okno[data-scena="auto"], .gl-okno[data-scena="hodinky"] { background: radial-gradient(62% 75% at 50% 48%, #26282e, #141518 55%, #0d0d0f); }
+.gl-okno.is-tah { cursor: grabbing; }
+.gl-okno:focus-visible { outline: 2px solid rgb(var(--c)); outline-offset: 3px; }
+.gl-okno canvas, .gl-plakat { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.gl-okno canvas { opacity: 0; transition: opacity .7s ease; z-index: 1; }
+.gl-okno.is-3d canvas { opacity: 1; }
+.gl-okno.is-meni canvas { opacity: 0; transition-duration: .25s; }
+.gl-okno.is-3d .gl-plakat { visibility: hidden; transition: visibility 0s .7s; }
+.gl-okno.is-nacita::after {
+  content: ""; position: absolute; z-index: 2; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .25); border-top-color: #fff; animation: gl-toc .8s linear infinite;
+}
+@keyframes gl-toc { to { transform: rotate(1turn); } }
+.gl-stav, .gl-tip { position: absolute; z-index: 2; left: 22px; margin: 0; color: #fff; text-shadow: 0 1px 10px rgba(0, 0, 0, .5); pointer-events: none; }
+.gl-stav { top: 18px; font: 500 14px/1.4 var(--mono); }
+.gl-tip { bottom: 16px; font-size: 14px; opacity: 0; transition: opacity .6s ease; }
+.gl-okno.is-3d .gl-tip { opacity: .9; }
+.gl-okno.is-sahl .gl-tip { opacity: 0; }
+/* klikací místa v modelu: tečka, popisek po najetí */
+.gl-okno.je-nad { cursor: pointer; }
+.gl-body { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.gl-bod { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; opacity: 0; transition: opacity .3s ease; }
+.gl-bod[hidden] { display: none; }
+.gl-okno.is-3d:hover .gl-bod, .gl-okno.is-3d:focus-within .gl-bod { opacity: 1; pointer-events: auto; }
+.gl-okno.is-meni .gl-bod, .gl-okno.is-tah .gl-bod { opacity: 0; }
+.gl-bod::before { content: ""; position: absolute; inset: 17px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .25), 0 1px 8px rgba(0, 0, 0, .5); transition: scale .2s ease; }
+.gl-bod:hover::before, .gl-bod.is-nad::before, .gl-bod:focus-visible::before { scale: 1.35; }
+.gl-bod:focus-visible { outline: 2px solid #fff; outline-offset: -8px; border-radius: 50%; }
+.gl-bod span { position: absolute; left: 50%; bottom: 36px; translate: -50% 0; padding: 7px 12px; border-radius: 999px; background: rgba(8, 8, 9, .82); font: 500 14px/1.2 var(--sans); white-space: nowrap; opacity: 0; transition: opacity .18s ease; pointer-events: none; }
+.gl-bod.je-vlevo span { left: 8px; translate: 0 0; }
+.gl-bod.je-vpravo span { left: auto; right: 8px; translate: 0 0; }
+.gl-bod.je-nahore span { bottom: auto; top: 36px; }
+.gl-bod:hover span, .gl-bod.is-nad span, .gl-bod:focus-visible span { opacity: 1; z-index: 1; }
+@media (hover: none) { .gl-okno.is-3d .gl-bod { opacity: 1; pointer-events: auto; } .gl-bod:hover span { opacity: 0; } }
+.gl-cele {
+  position: absolute; z-index: 2; right: 12px; top: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(8, 8, 9, .34); color: #fff; cursor: pointer; transition: background .25s ease;
+}
+.gl-cele:hover, .gl-cele:focus-visible { background: rgba(8, 8, 9, .62); }
+.gl-cele svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.gl-lista { display: flex; justify-content: space-between; align-items: center; gap: 14px 40px; margin-top: 18px; flex-wrap: wrap; }
+.gl-sceny { display: flex; gap: 26px; }
+.gl-sceny button {
+  padding: 6px 0 12px; border: 0; background: none; color: var(--muted); font: 600 clamp(19px, 1.8vw, 22px)/1.3 var(--sans); letter-spacing: -.02em; cursor: pointer; transition: color .25s ease;
+}
+.gl-sceny button:hover { color: #c9c9ce; }
+.gl-sceny button[aria-pressed="true"] { color: var(--text); text-decoration: underline; text-decoration-color: rgb(var(--c)); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.gl-ovladani { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 30px; flex: 1 1 460px; min-height: 46px; }
+.gl-vyber { display: flex; flex-wrap: wrap; gap: 4px; }
+.gl-vyber button, .gl-prep {
+  padding: 8px 13px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 15px/1.4 var(--sans); cursor: pointer; transition: background .25s ease, color .25s ease;
+}
+.gl-vyber button:hover, .gl-prep:hover { color: var(--text); }
+.gl-vyber button[aria-pressed="true"], .gl-prep[aria-pressed="true"] { background: rgba(var(--c), .16); color: #fff; }
+.gl-sceny button:focus-visible, .gl-vyber button:focus-visible, .gl-prep:focus-visible { outline: 1.5px solid rgb(var(--c)); outline-offset: 3px; }
+.gl-barvy { display: flex; gap: 12px; }
+.gl-barvy button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: var(--b); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .25s ease; }
+.gl-barvy button[aria-pressed="true"], .gl-barvy button:focus-visible { outline-color: #fff; }
+.gl-tah { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 15px; }
+.gl-tah output { min-width: 3.2em; font: 500 15px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.gl-tah input {
+  -webkit-appearance: none; appearance: none; width: clamp(150px, 17vw, 230px); height: 32px; margin: 0; background: none; cursor: pointer;
+  --dr: linear-gradient(rgba(255, 255, 255, .22), rgba(255, 255, 255, .22));
+}
+.gl-tah input.je-cas { --dr: linear-gradient(90deg, #202b52, #2f3f70 20%, #e98a5b 27%, #9cc9f2 35%, #cfe6fb 50%, #9cc9f2 68%, #f0935a 80%, #4a3f74 86%, #202b52); }
+.gl-tah input::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--dr); }
+.gl-tah input::-moz-range-track { height: 4px; border-radius: 4px; background: var(--dr); }
+.gl-tah input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+.gl-tah input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 0; }
+.gl-tah input:focus-visible { outline: 1.5px solid rgb(var(--c)); outline-offset: 2px; border-radius: 8px; }
+/* celá obrazovka: model přes všechno, ovládání dole */
+.galerie:fullscreen { display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #0b0b0c; }
+.galerie:fullscreen .gl-okno { aspect-ratio: auto; height: 100%; border-radius: 0; }
+.galerie:fullscreen .gl-lista { margin: 0; padding: 14px 28px 18px; }
+.gl-spustit {
+  position: absolute; z-index: 3; left: 50%; top: 50%; translate: -50% -50%; min-height: 52px; padding: 0 28px; border: 0; border-radius: 999px;
+  background: #fff; color: #111; font: 600 16px/1 inherit; font-family: inherit; cursor: pointer;
+}
+.gl-spustit:focus-visible { outline: 2px solid rgb(var(--c)); outline-offset: 3px; }
+.gl-bez3d .gl-lista, .gl-bez3d .gl-cele { display: none; }
+
 /* ---------- O mně ---------- */
 .about-in { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: clamp(30px, 5vw, 70px); align-items: start; }
 .about-text { display: grid; gap: 18px; color: #b3b3b9; }
@@ -516,6 +606,12 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
   .keys-hint { bottom: -4px; }
   .keys-sound { top: 0; right: 0; }
   .foot-in { flex-direction: column; gap: 4px; }
+  .gl-uvod { grid-template-columns: 1fr; gap: 14px; }
+  .gl-okno { aspect-ratio: 1 / 1.05; width: calc(100% + 36px); margin-inline: -18px; border-radius: 0; }
+  .gl-ovladani { justify-content: flex-start; flex-basis: 100%; }
+  .gl-vyber { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -18px; padding-inline: 8px; max-width: 100vw; }
+  .gl-tah { width: 100%; }
+  .gl-tah input { flex: 1; width: auto; }
   .kroky li { grid-template-columns: 2.2em minmax(0, 1fr); }
   .kroky p { grid-column: 2; }
 }
