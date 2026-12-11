@@ -12,7 +12,7 @@ if (box) {
 }
 
 const SCENY = {
-  dum: () => import("./dum.js?v=16"),
+  dum: () => import("./dum.js?v=19"),
   auto: () => import("./auto.js?v=6"),
   hodinky: () => import("./hodinky.js?v=3"),
 };

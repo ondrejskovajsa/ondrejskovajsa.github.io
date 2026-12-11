@@ -27,7 +27,7 @@ const POCASI = {
 const KONEC = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}";
 
 // společné hodnoty počasí pro všechny shadery
-const G = { uSnih: { value: 0 }, uMokro: { value: 0 }, uNoc: { value: 0 }, uCas: { value: 0 }, uVitr: { value: .35 }, uDest: { value: 0 }, uSum: { value: null }, uLampy: { value: new THREE.Vector4() }, uLampy2: { value: new THREE.Vector4() }, uSvetla: { value: new THREE.Vector4() } };
+const G = { uSnih: { value: 0 }, uMokro: { value: 0 }, uNoc: { value: 0 }, uCas: { value: 0 }, uVitr: { value: .35 }, uDest: { value: 0 }, uSum: { value: null }, uLampy: { value: new THREE.Vector4() }, uLampy2: { value: new THREE.Vector4() }, uSvetla: { value: new THREE.Vector4() }, uPracovna: { value: 0 } };
 // Večerní lampy (okno obýváku, dveře, garáž, ohniště) se počítají přímo v shaderech: jsou mnohem levnější než skutečná světla.
 const LAMPY = `uniform vec4 uLampy, uLampy2;
   float lampa(vec3 d, float dosah){ float q = dot(d, d); float w = max(1. - q / (dosah * dosah), 0.); return w * w * pow(q + .05, -.8); }
@@ -82,7 +82,7 @@ const POVRCHY = {
 const VNITREK = {
   i_zed: ["#d8cbb6", .8], i_podlaha: ["#8d6a47", .7], i_drevo: ["#8d623c", .8], i_tmava: ["#26262a", .6], i_kamen: ["#b9b4aa", .8], i_latka: ["#7d8577", .9], i_oranz: ["#c2622f", .9], i_koberec: ["#a89880", .7],
   i_kniha1: ["#7d3a2c", 1], i_kniha2: ["#2f4a58", 1], i_kniha3: ["#b08a3e", 1], i_obraz: ["#3f5f73", .9], i_zaves: ["#d9cdb8", 1.1], i_lampa: ["#ffe2b0", 6],
-  i_papir: ["#e9e3d8", .8], i_perina: ["#c3c8bd", .85], i_prehoz: ["#b4623a", .9], i_list: ["#4c6b3c", .8], i_kov: ["#9aa0a6", .5], i_garaz: ["#c4c0b6", .7], i_beton: ["#7f7c76", .6], i_krabice: ["#a68a63", .8], i_dvere: ["#b08a5f", .75], i_dvere2: ["#8a6842", .75],
+  i_papir: ["#e9e3d8", .8], i_perina: ["#c3c8bd", .85], i_prehoz: ["#b4623a", .9], i_list: ["#4c6b3c", .8], i_kov: ["#9aa0a6", .5], i_garaz: ["#c4c0b6", .7], i_beton: ["#7f7c76", .6], i_ram: ["#1c6670", .75], i_bok: ["#a5783f", .6], i_kuze: ["#6b3f22", .75], i_kov2: ["#5c6066", .6], i_krabice: ["#a68a63", .8], i_dvere: ["#b08a5f", .75], i_dvere2: ["#8a6842", .75],
 };
 // jeden materiál pro všechny sloučené povrchy (dům, kmeny, auto)
 function povrch() {
@@ -91,10 +91,10 @@ function povrch() {
 }
 function materialyDomu() {
   const i = sAO(new THREE.MeshStandardMaterial({ roughness: .85 }), 1, (s) => {
-    s.uniforms.uSvetla = G.uSvetla; s.uniforms.uNoc = G.uNoc; zVrcholu(s);
+    s.uniforms.uSvetla = G.uSvetla; s.uniforms.uPracovna = G.uPracovna; s.uniforms.uNoc = G.uNoc; zVrcholu(s);
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWp;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.)).xyz;");
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWp; uniform vec4 uSvetla; uniform float uNoc;").replace("float roughnessFactor = vRm.x;", "float roughnessFactor = .85;").replace("float metalnessFactor = vRm.y;", "float metalnessFactor = 0.;")
-      .replace("#include <emissivemap_fragment>", "float sviti = vWp.x > 5.01 ? uSvetla.w : vWp.x > 2.35 && vWp.y < 2.8 ? uSvetla.y : vWp.x > .35 && vWp.y < 2.8 ? uSvetla.z : uSvetla.x; totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .93, .84) * .2 * (1. - uNoc) * (.2 + .8 * vAo); totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .66, .34) * sviti * vRm.x * (.25 + .75 * sqrt(vAo));");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWp; uniform vec4 uSvetla; uniform float uPracovna; uniform float uNoc;").replace("float roughnessFactor = vRm.x;", "float roughnessFactor = .85;").replace("float metalnessFactor = vRm.y;", "float metalnessFactor = 0.;")
+      .replace("#include <emissivemap_fragment>", "float sviti = vWp.x > 5.01 ? uSvetla.w : vWp.x > 2.35 && vWp.y < 2.8 ? (vWp.z > -.45 ? uSvetla.y : uPracovna) : vWp.x > .35 && vWp.y < 2.8 ? uSvetla.z : uSvetla.x; totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .93, .84) * .2 * (1. - uNoc) * (.2 + .8 * vAo); totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .66, .34) * sviti * vRm.x * (.25 + .75 * sqrt(vAo));");
   }, "vnitrek"); i.vertexColors = true;
   return {
     povrch: povrch(), vnitrek: i,
@@ -283,7 +283,7 @@ function obloha() {
 }
 
 export async function postav({ renderer, reduceMotion, mobil, hlaska, doleti }) {
-  const model = await nactiModel("dum.glb?v=12");
+  const model = await nactiModel("dum.glb?v=14");
   await dech(); G.uSum.value = sumTextura(); await dech();
   const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2("#c0def4", .0034);
   const camera = new THREE.PerspectiveCamera(30, 1.8, .5, 900);
@@ -625,7 +625,7 @@ export async function postav({ renderer, reduceMotion, mobil, hlaska, doleti }) 
   const lampM = new THREE.MeshBasicMaterial({ map: zt, color: "#ffb469", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const lampZem = new THREE.Mesh(mergeGeometries(LAMPICKY.map(([x, z]) => new THREE.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2).translate(x, vyska(x, z) + .06, z))), lampM); lampZem.renderOrder = 2; scene.add(lampZem);
   for (const [x, z] of [[5.43, 2.64], [9.07, 2.64], [2.22, 3.12]]) { zaVenku.push(bod(x, 2.12, z, .9, .6), bod(x, 1.78, z, .9, .6)); }
-  const zaObyvak = [bod(-2.2, 1.4, 3.3, 5.2, .16), bod(-5.3, 2.4, 0, 5.4, .14), bod(-3.1, 1.3, -3.3, 3.6, .14)], zaLoznice = [bod(3.5, 1.55, 3.3, 2.8, .15), bod(3.5, 1.65, -3.3, 2.2, .12)], zaRetez = [[-2.95, 2.0, -5.95], [-3.95, 2.15, -4.8], [-1.95, 2.15, -4.8]].map(([x, y, z]) => bod(x, y, z, 2.6, .16)), zaSklenik = [bod(7.8, 1.5, -9.2, 4.6, .1, zare("255,150,205"))];
+  const zaObyvak = [bod(-2.2, 1.4, 3.3, 5.2, .16), bod(-5.3, 2.4, 0, 5.4, .14), bod(-3.1, 1.3, -3.3, 3.6, .14)], zaLoznice = [bod(3.5, 1.55, 3.3, 2.8, .15)], zaPracovna = [bod(3.5, 1.65, -3.3, 2.2, .12)], zaPredsin = [bod(1.35, 1.3, 3.2, 2.2, .16)], zaRetez = [[-2.95, 2.0, -5.95], [-3.95, 2.15, -4.8], [-1.95, 2.15, -4.8]].map(([x, y, z]) => bod(x, y, z, 2.6, .16)), zaSklenik = [bod(7.8, 1.5, -9.2, 4.6, .1, zare("255,150,205"))];
   const ohen = [0, 1, 2].map((i) => bod(-1.35 + (i - 1) * .1, .62, 5.15, .5, 0, zare("255,140,50")));
   // plameny a jiskry; hoří, jen když neprší a nesněží
   const UO = { uCas: { value: 0 }, sila: { value: 0 }, uSum: G.uSum };
@@ -747,7 +747,7 @@ export async function postav({ renderer, reduceMotion, mobil, hlaska, doleti }) 
 
   // ---------- klikací místa ----------
   // světla: null = samo podle denní doby, jinak ručně zapnuto / vypnuto
-  const svetla = { obyvak: null, loznice: null, venku: null, retez: null, sklenik: null, jezirko: null, auto: null }, jas = { obyvak: 0, loznice: 0, venku: 0, retez: 0, sklenik: 0, jezirko: 0, auto: 0 }; let svitTed = 0;
+  const svetla = { obyvak: null, loznice: null, pracovna: null, predsin: null, venku: null, retez: null, sklenik: null, jezirko: null, auto: null }, jas = { obyvak: 0, loznice: 0, pracovna: 0, predsin: 0, venku: 0, retez: 0, sklenik: 0, jezirko: 0, auto: 0 }; let svitTed = 0;
   const sviti = (k) => svetla[k] ?? svitTed > .4;
   const prepni = (k) => { const n = !sviti(k); svetla[k] = n === svitTed > .4 ? null : n; };
   // pohyby: k = kde je (0–1), c = kam jde, s = za jak dlouho
@@ -758,7 +758,8 @@ export async function postav({ renderer, reduceMotion, mobil, hlaska, doleti }) 
   const rozs = (k, kde) => () => `${sviti(k) ? "Zhasnout" : "Rozsvítit"} ${kde}`, dvere = (k, co) => () => `${poh[k].c ? "Zavřít" : "Otevřít"} ${co}`;
   const vGarazi = () => poh.auto.k > .6; // auto stojí uvnitř: jeho tečky se posunou do vrat, jinak by je schovala zeď
   const body = [
-    { p: [1.28, 1.35, 3.1], n: [0, 0, 1], box: kv(1.275, 1.2, 2.95, 1.05, 2.3, .5), text: dvere("vchod", "dveře"), klik: () => { poh.vchod.c ^= 1; } },
+    { p: [1.28, 1.35, 3.1], n: [0, 0, 1], box: kv(1.275, .97, 2.95, 1.05, 1.85, .5), text: dvere("vchod", "dveře"), klik: () => { poh.vchod.c ^= 1; } },
+    { p: [1.28, 2.2, 3.1], n: [0, 0, 1], box: kv(1.275, 2.2, 2.95, 1.05, .6, .5), kdy: () => S.pohled !== "pudorys", text: rozs("predsin", "v předsíni"), klik: () => prepni("predsin") },
     { p: () => [7.2, vGarazi() ? 2.05 : 1.35, 2.62], n: [0, 0, 1], box: kv(7.2, 1.15, 2.45, 2.9, 2.28, .4), text: dvere("vrata", "garáž"), klik: () => {
       const a = poh.auto; if (poh.vrata.c && a.k > 0 && a.k < 1) return hlaska("Auto zrovna projíždí vraty");
       poh.vrata.c ^= 1; } },
@@ -777,10 +778,12 @@ export async function postav({ renderer, reduceMotion, mobil, hlaska, doleti }) 
     { p: [2.2, 2.0, 1.35], box: kv(2.3, 1.1, 1.35, .5, 2.1, 1.0), kdy: () => S.pohled === "pudorys", text: dvere("d_loznice", "dveře do ložnice"), klik: () => { poh.d_loznice.c ^= 1; } },
     { p: [2.2, 2.0, -1.15], box: kv(2.3, 1.1, -1.15, .5, 2.1, 1.0), kdy: () => S.pohled === "pudorys", text: dvere("d_pracovna", "dveře do pracovny"), klik: () => { poh.d_pracovna.c ^= 1; } },
     { p: [-2.6, .9, .2], box: kv(-2.6, .6, .2, 2, .6, 1.2), kdy: () => S.pohled === "pudorys", text: rozs("obyvak", "v obýváku"), klik: () => prepni("obyvak") },
-    { p: [3.8, .8, .9], box: kv(3.8, .5, .8, 1.5, .5, 2), kdy: () => S.pohled === "pudorys", text: rozs("loznice", "v ložnici"), klik: () => prepni("loznice") },
+    { p: [1.6, 1.3, .3], box: kv(1.3, .5, 1.3, 1.5, .5, 2.6), kdy: () => S.pohled === "pudorys", text: rozs("predsin", "v předsíni"), klik: () => prepni("predsin") },
+    { p: [3.8, .8, 1.3], box: kv(3.8, .5, 1.2, 1.5, .5, 2), kdy: () => S.pohled === "pudorys", text: rozs("loznice", "v ložnici"), klik: () => prepni("loznice") },
+    { p: [3.8, .8, -1.7], box: kv(3.8, .5, -1.7, 1.5, .5, 2), kdy: () => S.pohled === "pudorys", text: rozs("pracovna", "v pracovně"), klik: () => prepni("pracovna") },
     // zahrada
     { p: () => [dSekacka.position.x, .4, dSekacka.position.z], box: () => autoB.setFromCenterAndSize(v3.set(dSekacka.position.x, .25, dSekacka.position.z), s3.set(1, .7, 1)), text: () => (sekJede ? "Zastavit sekačku" : "Pustit sekačku"), klik: () => { sekJede = !sekJede; } },    { p: [-2.55, 1.35, -3.1], n: [0, 0, -1], box: kv(-3.1, 1.28, -2.95, 2.4, 2.35, .3), text: dvere("teras", "dveře na terasu"), klik: () => { poh.teras.c ^= 1; } },
-    { p: [3.5, 1.75, -3.1], n: [0, 0, -1], box: kv(3.5, 1.65, -2.95, 1.6, 1.5, .3), text: rozs("loznice", "v pracovně"), klik: () => prepni("loznice") },
+    { p: [3.5, 1.75, -3.1], n: [0, 0, -1], box: kv(3.5, 1.65, -2.95, 1.6, 1.5, .3), text: rozs("pracovna", "v pracovně"), klik: () => prepni("pracovna") },
     { p: [-4.3, 2.2, -6.0], box: kv(-2.95, 2.3, -6.0, 4.2, .6, .5), text: rozs("retez", "světýlka"), klik: () => prepni("retez") },
     { p: [-8.2, .65, -8.6], box: kv(-8.2, 1.2, -8.6, 1.6, 2.4, 1.5), text: () => "Zhoupnout", klik: () => { houp.amp = Math.min(.75, houp.amp + .45); } },
     { p: [-3.1, .25, -10.6], box: kv(-2.7, .05, -10.9, 5.4, .2, 3.2), text: () => "Hodit kamínek", klik: () => {
@@ -878,9 +881,9 @@ export async function postav({ renderer, reduceMotion, mobil, hlaska, doleti }) 
       svitTed = svit; hybej(dt, t);
       for (const k in jas) jas[k] = tlum(jas[k], svetla[k] === null ? svit : svetla[k] ? 1 : 0, reduceMotion ? 99 : 7, dt);
       const gar = Math.max(hladce(0, .5, poh.vrata.k), poh.strecha.k) * (.3 + .7 * svit), noci = Math.max(.12, svit); // noci: ve dne není záře skoro vidět
-      G.uNoc.value = svit; G.uSvetla.value.set(jas.obyvak, jas.loznice, svit, gar); M.svit.emissiveIntensity = jas.venku * 5; M.svit_r.emissiveIntensity = jas.retez * 6; M.svit_s.emissiveIntensity = jas.sklenik * 5; M.sklo_s.emissiveIntensity = svit * .32; M.sklo.opacity = .42 - .22 * svit;
+      G.uNoc.value = svit; G.uSvetla.value.set(jas.obyvak, jas.loznice, jas.predsin, gar); G.uPracovna.value = jas.pracovna; M.svit.emissiveIntensity = jas.venku * 5; M.svit_r.emissiveIntensity = jas.retez * 6; M.svit_s.emissiveIntensity = jas.sklenik * 5; M.sklo_s.emissiveIntensity = svit * .32; M.sklo.opacity = .42 - .22 * svit;
       lampM.opacity = jas.venku * svit * .34; lampZem.visible = lampM.opacity > .01; UVo.barva.value.copy(neb.U.hor.value).multiplyScalar(.9).addScalar(.06);
-      for (const [s, k] of svetylka) { const j = noci * (zaObyvak.includes(s) ? jas.obyvak : zaLoznice.includes(s) ? jas.loznice : zaVenku.includes(s) ? jas.venku : zaRetez.includes(s) ? jas.retez : jas.sklenik); s.material.opacity = j * k; s.visible = j > .02; }
+      for (const [s, k] of svetylka) { const j = noci * (zaObyvak.includes(s) ? jas.obyvak : zaLoznice.includes(s) ? jas.loznice : zaPracovna.includes(s) ? jas.pracovna : zaVenku.includes(s) ? jas.venku : zaPredsin.includes(s) ? jas.predsin * (.3 + .7 * poh.vchod.k) : zaRetez.includes(s) ? jas.retez : jas.sklenik); s.material.opacity = j * k; s.visible = j > .02; }
       // oheň: hoří za jasna a v mlze, déšť, bouřka a sníh ho uhasí
       const chce = ohenZap && !srazky() && A.dest < .25 && A.snezeni < .25; if (chce !== horel) { horel = chce; if (!chce) dymT = 0; }
       hori = tlum(hori, chce ? 1 : 0, chce ? 1.6 : 2.6, dt); dymT += dt;
