@@ -2,8 +2,10 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { tlum, mez, hladce, nahoda } from "./pomoc.js?v=3";
+// překlad textů (js/jazyk.js); vlastní jména, protože L a T jsou ve scénách i běžné proměnné
+const jT = (cs, en) => window.T(cs, en), jL = (cs, en) => window.L(cs, en);
 
-const BARVY = [["modra", "Modrý ciferník", "#1d3f6e"], ["zelena", "Zelený ciferník", "#1f4a38"], ["cerna", "Černý ciferník", "#1a1b1e"], ["kremova", "Krémový ciferník", "#d9ceb6"]];
+const BARVY = [["modra", jL("Modrý ciferník", "Blue dial"), "#1d3f6e"], ["zelena", jL("Zelený ciferník", "Green dial"), "#1f4a38"], ["cerna", jL("Černý ciferník", "Black dial"), "#1a1b1e"], ["kremova", jL("Krémový ciferník", "Cream dial"), "#d9ceb6"]];
 const PI = Math.PI;
 
 function platno(n, kresli) { const c = document.createElement("canvas"); c.width = c.height = n; kresli(c.getContext("2d"), n); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; }
@@ -160,9 +162,9 @@ export async function postav({ renderer, reduceMotion, mobil, stav }) {
   // ---------- stav ----------
   const S = { barva: "modra", dily: 0, rychle: false }, A = { dily: 0 }, cil = new THREE.Color(BARVY[0][2]);
   const ovl = [
-    { typ: "barvy", popis: "Ciferník", volby: BARVY, ted: () => S.barva, nastav: (v) => { S.barva = v; cil.set(BARVY.find((b) => b[0] === v)[2]); } },
-    { typ: "prepinac", popis: "Zrychlit čas", ted: () => S.rychle, nastav: (v) => { S.rychle = v; } },
-    { typ: "tah", popis: "Rozložit", min: 0, max: 100, krok: 1, ted: () => Math.round(S.dily * 100), nastav: (v) => { S.dily = v / 100; } },
+    { typ: "barvy", popis: jL("Ciferník", "Dial"), volby: BARVY, ted: () => S.barva, nastav: (v) => { S.barva = v; cil.set(BARVY.find((b) => b[0] === v)[2]); } },
+    { typ: "prepinac", popis: jL("Zrychlit čas", "Speed up time"), ted: () => S.rychle, nastav: (v) => { S.rychle = v; } },
+    { typ: "tah", popis: jL("Rozložit", "Take apart"), min: 0, max: 100, krok: 1, ted: () => Math.round(S.dily * 100), nastav: (v) => { S.dily = v / 100; } },
   ];
   let posun = 0, takt = 0;
   return {

@@ -11,10 +11,13 @@ if (box) {
   io.observe(box);
 }
 
+// nápověda nad modelem: šipky do stran a tečka (prst / kurzor), která se mezi nimi pohybuje
+const TIP_IKONA = '<svg class="gl-tip-ik" viewBox="0 0 44 20" aria-hidden="true"><path d="M7 5 2 10l5 5M37 5l5 5-5 5M2 10h9M33 10h9"/><circle cx="22" cy="10" r="5"/></svg>';
+
 const SCENY = {
-  dum: () => import("./dum.js?v=20"),
-  auto: () => import("./auto.js?v=6"),
-  hodinky: () => import("./hodinky.js?v=3"),
+  dum: () => import("./dum.js?v=22"),
+  auto: () => import("./auto.js?v=8"),
+  hodinky: () => import("./hodinky.js?v=5"),
 };
 
 async function start() {
@@ -31,7 +34,7 @@ async function start() {
     if (e && /swiftshader|llvmpipe|softpipe|basic render/i.test(gl.getParameter(e.UNMASKED_RENDERER_WEBGL))) slabe = true; // kreslí procesor
   }
   if (slabe) { // slabé zařízení nebo úspora dat: 3D se spustí až na ťuknutí
-    const b = Object.assign(document.createElement("button"), { type: "button", className: "gl-spustit", textContent: "Spustit 3D" });
+    const b = Object.assign(document.createElement("button"), { type: "button", className: "gl-spustit", textContent: T("Spustit 3D", "Start 3D") });
     okno.append(b); await new Promise((r) => b.addEventListener("click", r, { once: true })); b.remove();
   }
   renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has("ladit"); // kontrola shaderů by blokovala stránku
@@ -271,6 +274,10 @@ async function start() {
     }
   }
 
+  // nápověda dole v okně; po přepnutí jazyka se ovládání, tečky i nápověda napíšou znovu
+  const napisTip = (s) => { box.querySelector(".gl-tip").innerHTML = TIP_IKONA + `<b>${T("Držte a hýbejte", "Hold and drag")}</b>` + (s.body?.length ? `<span>${T("na tečky klikněte", "click the dots")}</span>` : ""); };
+  document.addEventListener("jazyk", () => { if (!cur) return; postavOvladani(cur); for (const m of mista) m.t = ""; pisMista(); napisTip(cur); });
+
   // ---------- přepínání scén ----------
   const tlacitka = [...box.querySelectorAll(".gl-sceny button")];
   // postaví scénu a zkompiluje její shadery na pozadí, takže stránka mezitím nezamrzne
@@ -300,7 +307,7 @@ async function start() {
     Object.assign(K, { let: null, az: k.start[0], el: k.start[1], vaz: 0, vel: 0, klid: 2.5, smer: 1, dc: p.d ?? k.d, zoom: 1 });
     K.cil.set(...(p.cil ?? k.cil));
     s.camera.aspect = w / h; s.camera.updateProjectionMatrix();
-    postavOvladani(s); postavBody(s); box.querySelector(".gl-tip").textContent = s.body?.length ? "Táhněte a otáčejte, na tečky klikněte" : "Táhněte a otáčejte"; s.kvalita?.(Q.u / 4); renderer.shadowMap.needsUpdate = true;
+    postavOvladani(s); postavBody(s); napisTip(s); s.kvalita?.(Q.u / 4); renderer.shadowMap.needsUpdate = true;
     kamera(.016); s.update(.016, cas); kresli(); umistiBody();
     okno.classList.add("is-3d"); okno.classList.remove("is-meni");
     Q.zmena = performance.now() + 800; probud();

@@ -34,13 +34,13 @@ document.querySelectorAll("[data-copy]").forEach((btn) => {
     const label = btn.querySelector("span");
     try {
       await navigator.clipboard.writeText(btn.dataset.copy);
-      label.textContent = "Zkopírováno";
+      label.textContent = T("Zkopírováno", "Copied");
       window.zvuk?.play("chime");
       btn.classList.add("done");
     } catch {
-      label.textContent = "Kopírování nejde";
+      label.textContent = T("Kopírování nejde", "Copying failed");
     }
-    setTimeout(() => { label.textContent = "Kopírovat"; btn.classList.remove("done"); }, 2000);
+    setTimeout(() => { label.textContent = T("Kopírovat", "Copy"); btn.classList.remove("done"); }, 2000);
   });
 });
 
@@ -50,10 +50,11 @@ const sndBtn = document.getElementById("snd");
 if (zvuk && sndBtn) {
   const show = (on) => {
     sndBtn.setAttribute("aria-pressed", String(on));
-    sndBtn.title = on ? "Zvuky webu: zapnuté" : "Zvuky webu: vypnuté";
+    sndBtn.title = on ? T("Zvuky webu: zapnuté", "Site sounds: on") : T("Zvuky webu: vypnuté", "Site sounds: off");
   };
   show(zvuk.on);
   zvuk.onChange(show);
+  document.addEventListener("jazyk", () => show(zvuk.on));
   sndBtn.addEventListener("click", () => zvuk.toggle());
 
   // Hudba: vlastní tlačítko s vlnkou. Hraje-li hudba, vlnka se vlní podle její hlasitosti, jinak je to pomlčka.
@@ -65,7 +66,7 @@ if (zvuk && sndBtn) {
     let amp = 0, lvl = 0, raf = 0, t0 = performance.now();
     const showMus = (on) => {
       musBtn.setAttribute("aria-pressed", String(on));
-      musBtn.title = on ? "Hudba: zapnutá" : "Hudba: vypnutá";
+      musBtn.title = on ? T("Hudba: zapnutá", "Music: on") : T("Hudba: vypnutá", "Music: off");
       if (!raf) raf = requestAnimationFrame(draw);
     };
     function draw(now) {
@@ -90,6 +91,7 @@ if (zvuk && sndBtn) {
     }
     showMus(zvuk.music);
     zvuk.onMusic(showMus);
+    document.addEventListener("jazyk", () => showMus(zvuk.music));
     musBtn.addEventListener("click", () => zvuk.toggleMusic());
     document.addEventListener("visibilitychange", () => { if (!document.hidden && !raf) raf = requestAnimationFrame(draw); });
   }
@@ -149,7 +151,7 @@ if (zvuk && sndBtn) {
       idx = next;
       count.textContent = pad(idx + 1);
       oznac?.();
-      if (announce) live.textContent = `${idx + 1} z ${slides.length}: ${nxt.querySelector("b").textContent}`;
+      if (announce) live.textContent = `${idx + 1} ${T("z", "of")} ${slides.length}: ${nxt.querySelector("b").textContent}`;
       if (hadFocus) nxt.querySelector("a").focus({ preventScroll: true });
       document.dispatchEvent(new CustomEvent("kr-zmena", { detail: { idx, dir } })); // 3D štos oken (js/modely.js)
       if (!dir) return;
@@ -184,7 +186,7 @@ if (zvuk && sndBtn) {
     seznam.className = "weby-seznam";
     const tl = slides.map((sl, i) => {
       const b = Object.assign(document.createElement("button"), { type: "button", className: "app-nazev", textContent: sl.querySelector("b").textContent });
-      if (sl.dataset.obor) b.append(Object.assign(document.createElement("span"), { textContent: sl.dataset.obor }));
+      if (sl.dataset.obor) b.append(Object.assign(document.createElement("span"), { textContent: T(sl.dataset.obor, sl.dataset.oborEn || sl.dataset.obor) }));
       let ceka = 0;
       const ukaz = () => { clearTimeout(ceka); show(i, 1, false); };
       b.addEventListener("click", ukaz);
@@ -198,6 +200,11 @@ if (zvuk && sndBtn) {
     box.before(seznam);
     oznac = () => tl.forEach((b, i) => b.setAttribute("aria-pressed", i === idx));
     oznac();
+    // přepnutí jazyka: obor u webu (názvy firem zůstávají)
+    document.addEventListener("jazyk", () => tl.forEach((b, i) => {
+      const o = slides[i].dataset, sp = b.querySelector("span");
+      if (sp) sp.textContent = T(o.obor, o.oborEn || o.obor);
+    }));
     // po návratu z některého webu ukázat právě ten
     const back = window.navrat?.pos?.href;
     const from = back ? slides.findIndex((s) => s.querySelector("a").href === back) : -1;
@@ -230,12 +237,14 @@ if (zvuk && sndBtn) {
   const uprav = () => {
     for (const app of apps) {
       const h = app.querySelector("h4");
-      if (siroke.matches) h.innerHTML = `<button class="app-nazev" type="button">${h.textContent}</button>`;
-      else h.textContent = h.textContent;
+      h.dataset.nazevCs ||= h.textContent;
+      const nazev = T(h.dataset.nazevCs, h.dataset.nazevEn || h.dataset.nazevCs);
+      if (siroke.matches) h.innerHTML = `<button class="app-nazev" type="button">${nazev}</button>`;
+      else h.textContent = nazev;
     }
     vyber(siroke.matches ? apps.find((x) => x.classList.contains("on")) || start : null);
   };
-  if (apps.length) { uprav(); siroke.addEventListener("change", uprav); }
+  if (apps.length) { uprav(); siroke.addEventListener("change", uprav); document.addEventListener("jazyk", uprav); }
 }
 
 // ---------- Návrat z projektu ----------

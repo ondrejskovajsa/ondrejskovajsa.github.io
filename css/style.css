@@ -42,7 +42,7 @@ body::before {
 .intro-on .intro {
   display: grid; place-items: center;
   position: fixed; inset: 0; z-index: 1000;
-  background: var(--accent);
+  background: var(--bg);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -52,11 +52,12 @@ body::before {
 .intro-ui {
   position: absolute; inset: 0; pointer-events: none;
   font: 500 12px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase;
-  color: var(--bg);
+  color: var(--text);
 }
 .intro-ui > span { position: absolute; opacity: 0; }
 .intro-tl { top: 24px; left: 24px; }
 .intro-br { bottom: max(24px, env(safe-area-inset-bottom)); right: 24px; }
+.intro-tr { top: 16px; right: 16px; z-index: 3; pointer-events: auto; }
 
 /* Brána „Vstoupit“: kliknutí zapne zvuk pro celé intro (prohlížeč jinak zvuk nepustí) */
 .intro-gate {
@@ -65,11 +66,10 @@ body::before {
   overflow: hidden;
 }
 .intro-gate[hidden] { display: none; }
-/* živé pozadí brány: zvukové vlny a vlnky z tlačítka (js/intro.js) + zrnitost */
-.gate-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+/* zrnitost přes reliéf (reliéf kreslí js/intro.js do .intro-px) */
 .intro-gate::before {
-  content: ""; position: absolute; inset: -50%; z-index: -1; pointer-events: none; opacity: .22;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .04 0 0 0 0 .04 0 0 0 0 .05 0 0 0 .9 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  content: ""; position: absolute; inset: -50%; z-index: -1; pointer-events: none; opacity: .1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: gate-grain .5s steps(4) infinite;
 }
 @keyframes gate-grain { 0% { translate: 0 0; } 25% { translate: -3% 2%; } 50% { translate: 2% -3%; } 75% { translate: -2% -1%; } }
@@ -126,22 +126,23 @@ body::before {
 .intro-enter:hover .enter-eq i { animation-duration: .55s; }
 .intro-enter:active .enter-core { scale: .93; transition-duration: .12s; }
 .intro-enter:focus-visible { outline: none; }
-.intro-enter:focus-visible .enter-core { outline: 2px solid var(--bg); outline-offset: 6px; }
+.intro-enter:focus-visible .enter-core { outline: 2px solid var(--text); outline-offset: 6px; }
 @keyframes enter-spin { to { rotate: 360deg; } }
 @keyframes enter-eq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
 /* 3D klávesa (js/brana3d.js): plátno přesahuje tlačítko kvůli stínu a náklonu */
 .intro-enter.is-3d { width: clamp(230px, 40vmin, 360px); aspect-ratio: 1.16; translate: none; } /* posun za myší jen u kulatého tlačítka, 3D klávesa se naklání sama (posun po zlomcích pixelu dělal neklidné hrany) */
 .intro-enter.is-3d .enter-core { display: none; }
-.intro-enter.is-3d:focus-visible { outline: 2px solid var(--bg); outline-offset: 14px; border-radius: 28px; }
+.intro-enter.is-3d:focus-visible { outline: 2px solid var(--text); outline-offset: 14px; border-radius: 28px; }
 .enter-3d { position: absolute; left: 50%; top: 50%; width: 172%; aspect-ratio: 1.15; translate: -50% -50%; pointer-events: none; }
 .intro-mute {
   display: inline-flex; align-items: center; gap: 9px;
   font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
-  color: var(--bg); background: rgba(255, 255, 255, .12); cursor: pointer;
-  margin-top: clamp(26px, 5vmin, 46px); padding: 13px 22px; border: 1.5px solid var(--bg); border-radius: 999px;
+  color: var(--text); background: rgba(11, 11, 12, .55); cursor: pointer;
+  margin-top: clamp(26px, 5vmin, 46px); padding: 13px 22px; border: 1.5px solid rgba(237, 237, 238, .45); border-radius: 999px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   position: relative; z-index: 1; transition: color .2s ease, background .2s ease;
 }
-.intro-mute:hover, .intro-mute:focus-visible { background: var(--bg); color: var(--accent); outline: none; }
+.intro-mute:hover, .intro-mute:focus-visible { background: var(--text); border-color: var(--text); color: var(--bg); outline: none; }
 @media (prefers-reduced-motion: reduce) { .enter-core, .enter-logo, .enter-eq i, .intro-gate::before { animation: none !important; } .intro-enter, .enter-core { translate: none; } }
 
 /* Logo a jeho obrysové "ozvěny", které letí za ním */
@@ -151,17 +152,17 @@ body::before {
   position: relative; display: block;
   width: clamp(190px, 30vw, 400px); aspect-ratio: 114.3 / 74.5;
   visibility: hidden;
-  color: var(--bg);
+  color: var(--text);
   will-change: transform;
   user-select: none;
 }
 .intro-mark svg, .intro-echo { overflow: visible; }
 .intro-logo { display: block; width: 100%; height: 100%; fill: currentColor; }
-.intro-echo { fill: none; stroke: var(--bg); stroke-width: .55; }
+.intro-echo { fill: none; stroke: var(--text); stroke-width: .55; }
 
 /* Krátký "glitch": dva posunuté výřezy loga v barvách webu */
 .intro-gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
-.intro-mark.glitch .intro-gl-a { opacity: 1; fill: #fff; animation: intro-gl-a .34s steps(1) both; }
+.intro-mark.glitch .intro-gl-a { opacity: 1; fill: var(--accent); animation: intro-gl-a .34s steps(1) both; }
 .intro-mark.glitch .intro-gl-b { opacity: 1; fill: #6e46c8; animation: intro-gl-b .34s steps(1) both; }
 @keyframes intro-gl-a {
   0%   { clip-path: inset(10% 0 70% 0); transform: translate(-8px, 0); }
@@ -251,6 +252,17 @@ p { margin: 0; }
   display: inline-flex; align-items: center; gap: 8px; color: var(--text);
   border: 1px solid var(--line-2); margin-left: 6px;
 }
+/* Přepínač jazyka (js/jazyk.js): v hlavičce vpravo a na úvodní obrazovce vpravo nahoře */
+.jazyk { display: inline-flex; align-items: center; margin-left: 6px; padding: 3px; border: 1px solid var(--line-2); border-radius: 9px; }
+.jazyk button {
+  font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  padding: 8px 8px; min-width: 32px; color: var(--muted); background: none; border: 0; border-radius: 6px; cursor: pointer;
+  transition: color .2s ease, background .2s ease;
+}
+.jazyk button:hover { color: var(--text); }
+.jazyk button[aria-pressed="true"] { color: var(--bg); background: var(--text); }
+.jazyk button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.jazyk-intro { margin: 0; background: rgba(11, 11, 12, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-color: rgba(255, 255, 255, .16); }
 
 /* ---------- Úvod ---------- */
 .hero { padding: clamp(28px, 4.4vw, 60px) 0 clamp(32px, 4vw, 56px); }
@@ -471,8 +483,24 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
 @keyframes gl-toc { to { transform: rotate(1turn); } }
 .gl-stav, .gl-tip { position: absolute; z-index: 2; left: 22px; margin: 0; color: #fff; text-shadow: 0 1px 10px rgba(0, 0, 0, .5); pointer-events: none; }
 .gl-stav { top: 18px; font: 500 14px/1.4 var(--mono); }
-.gl-tip { bottom: 16px; font-size: 14px; opacity: 0; transition: opacity .6s ease; }
-.gl-okno.is-3d .gl-tip { opacity: .9; }
+/* nápověda „Držte a hýbejte“: pilulka dole uprostřed, po prvním tažení zmizí */
+.gl-tip {
+  left: 50%; bottom: 18px; translate: -50% 0;
+  display: flex; align-items: center; gap: 12px; white-space: nowrap;
+  padding: 10px 18px 10px 14px; border-radius: 999px;
+  background: rgba(11, 11, 12, .62); border: 1px solid rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  font-size: 14px; text-shadow: none; opacity: 0; transition: opacity .6s ease;
+}
+.gl-tip b { font-weight: 600; }
+.gl-tip span { color: rgba(255, 255, 255, .7); }
+.gl-tip span::before { content: "·"; margin-right: 10px; }
+.gl-tip-ik { width: 40px; height: 18px; flex: none; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gl-tip-ik circle { fill: #fff; stroke: none; animation: gl-tip-tah 1.8s ease-in-out infinite; }
+@keyframes gl-tip-tah { 0%, 100% { transform: translateX(-7px); } 50% { transform: translateX(7px); } }
+@media (max-width: 560px) { .gl-tip span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .gl-tip-ik circle { animation: none; } }
+.gl-okno.is-3d .gl-tip { opacity: 1; }
 .gl-okno.is-sahl .gl-tip { opacity: 0; }
 /* klikací místa v modelu: tečka, popisek po najetí */
 .gl-okno.je-nad { cursor: pointer; }

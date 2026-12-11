@@ -5,6 +5,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { nactiModel, sAO, slouc, zVrcholu, SUM, sumTextura, dech, zare, kuzel, tlum, mez, hladce, nahoda } from "./pomoc.js?v=3";
 import { materialyAuta, oblec } from "./auto.js?v=6";
+// překlad textů (js/jazyk.js); vlastní jména, protože L a T jsou ve scénách i běžné proměnné
+const jT = (cs, en) => window.T(cs, en), jL = (cs, en) => window.L(cs, en);
 
 const C = (h) => new THREE.Color(h);
 // hodina, nebe nahoře, u obzoru, barva slunce, síla slunce, síla měsíce, expozice
@@ -727,12 +729,12 @@ export async function postav({ renderer, reduceMotion, mobil, hlaska, doleti }) 
   const S = { hod: 20.2, poc: "jasno", bezi: false, pohled: "predek" }, A = { ...POCASI.jasno }, T = { z: C("#000"), o: C("#000"), s: C("#000"), si: 0, mi: 0, e: 1 };
   let blesk = 0, dalsi = 2, bleskT = 1;
   const sunD = new THREE.Vector3(), seda = C("#000");
-  const cas = { typ: "tah", cas: true, popis: "Čas", min: 0, max: 24, krok: .1, ted: () => S.hod, nastav: (v) => { S.hod = v; }, text: (h) => { const m = Math.round((h % 24) * 60); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, "0")}`; } };
+  const cas = { typ: "tah", cas: true, popis: jL("Čas", "Time"), min: 0, max: 24, krok: .1, ted: () => S.hod, nastav: (v) => { S.hod = v; }, text: (h) => { const m = Math.round((h % 24) * 60); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, "0")}`; } };
   const ovladani = [
-    { typ: "vyber", popis: "Počasí", volby: [["jasno", "Jasno"], ["dest", "Déšť"], ["bourka", "Bouřka"], ["snih", "Sníh"], ["mlha", "Mlha"]], ted: () => S.poc, nastav: (v) => { S.poc = v; dalsi = 1.2; } },
+    { typ: "vyber", popis: jL("Počasí", "Weather"), volby: [["jasno", jL("Jasno", "Clear")], ["dest", jL("Déšť", "Rain")], ["bourka", jL("Bouřka", "Storm")], ["snih", jL("Sníh", "Snow")], ["mlha", jL("Mlha", "Fog")]], ted: () => S.poc, nastav: (v) => { S.poc = v; dalsi = 1.2; } },
     cas,
-    { typ: "prepinac", popis: "Přehrát celý den", ted: () => S.bezi, nastav: (v) => { S.bezi = v; } },
-    { typ: "vyber", popis: "Pohled", volby: [["predek", "Zepředu"], ["zahrada", "Zahrada"], ["jezirko", "Jezírko"], ["obyvak", "Obývák"], ["loznice", "Ložnice"], ["pudorys", "Půdorys"]], ted: () => S.pohled, nastav: (v) => letNa(v) },
+    { typ: "prepinac", popis: jL("Přehrát celý den", "Play the whole day"), ted: () => S.bezi, nastav: (v) => { S.bezi = v; } },
+    { typ: "vyber", popis: jL("Pohled", "View"), volby: [["predek", jL("Zepředu", "Front")], ["zahrada", jL("Zahrada", "Garden")], ["jezirko", jL("Jezírko", "Pond")], ["obyvak", jL("Obývák", "Living room")], ["loznice", jL("Ložnice", "Bedroom")], ["pudorys", jL("Půdorys", "Floor plan")]], ted: () => S.pohled, nastav: (v) => letNa(v) },
   ];
   // ---------- pohledy ----------
   const POHLEDY = {
@@ -755,42 +757,42 @@ export async function postav({ renderer, reduceMotion, mobil, hlaska, doleti }) 
   const houp = { amp: 0, t: 0 }; let ohenZap = true, hori = 0, dymT = 99, horel = true, vlnT = 99;
   const srazky = () => S.poc === "dest" || S.poc === "bourka" || S.poc === "snih";
   const kv = (x, y, z, sx, sy, sz) => new THREE.Box3(new THREE.Vector3(x - sx / 2, y - sy / 2, z - sz / 2), new THREE.Vector3(x + sx / 2, y + sy / 2, z + sz / 2)), autoB = new THREE.Box3();
-  const rozs = (k, kde) => () => `${sviti(k) ? "Zhasnout" : "Rozsvítit"} ${kde}`, dvere = (k, co) => () => `${poh[k].c ? "Zavřít" : "Otevřít"} ${co}`;
+  const rozs = (k, kde, en) => () => (sviti(k) ? jT(`Zhasnout ${kde}`, `Turn off ${en}`) : jT(`Rozsvítit ${kde}`, `Turn on ${en}`)), dvere = (k, co, en) => () => (poh[k].c ? jT(`Zavřít ${co}`, `Close ${en}`) : jT(`Otevřít ${co}`, `Open ${en}`));
   const vGarazi = () => poh.auto.k > .6; // auto stojí uvnitř: jeho tečky se posunou do vrat, jinak by je schovala zeď
   const body = [
-    { p: [1.28, 1.35, 3.1], n: [0, 0, 1], box: kv(1.275, .97, 2.95, 1.05, 1.85, .5), text: dvere("vchod", "dveře"), klik: () => { poh.vchod.c ^= 1; } },
-    { p: [1.28, 2.2, 3.1], n: [0, 0, 1], box: kv(1.275, 2.2, 2.95, 1.05, .6, .5), kdy: () => S.pohled !== "pudorys", text: rozs("predsin", "v předsíni"), klik: () => prepni("predsin") },
-    { p: () => [7.2, vGarazi() ? 2.05 : 1.35, 2.62], n: [0, 0, 1], box: kv(7.2, 1.15, 2.45, 2.9, 2.28, .4), text: dvere("vrata", "garáž"), klik: () => {
-      const a = poh.auto; if (poh.vrata.c && a.k > 0 && a.k < 1) return hlaska("Auto zrovna projíždí vraty");
+    { p: [1.28, 1.35, 3.1], n: [0, 0, 1], box: kv(1.275, .97, 2.95, 1.05, 1.85, .5), text: dvere("vchod", "dveře", "the door"), klik: () => { poh.vchod.c ^= 1; } },
+    { p: [1.28, 2.2, 3.1], n: [0, 0, 1], box: kv(1.275, 2.2, 2.95, 1.05, .6, .5), kdy: () => S.pohled !== "pudorys", text: rozs("predsin", "v předsíni", "the hallway light"), klik: () => prepni("predsin") },
+    { p: () => [7.2, vGarazi() ? 2.05 : 1.35, 2.62], n: [0, 0, 1], box: kv(7.2, 1.15, 2.45, 2.9, 2.28, .4), text: dvere("vrata", "garáž", "the garage"), klik: () => {
+      const a = poh.auto; if (poh.vrata.c && a.k > 0 && a.k < 1) return hlaska(jT("Auto zrovna projíždí vraty", "The car is driving through the gate"));
       poh.vrata.c ^= 1; } },
-    { p: () => (vGarazi() ? [7.2, .85, 2.75] : [autoG.position.x, 1.75, autoG.position.z]), box: () => autoB.setFromCenterAndSize(v3.set(autoG.position.x, vGarazi() ? .85 : 1.05, vGarazi() ? 2.5 : autoG.position.z), vGarazi() ? s3.set(1.9, 1.5, .5) : s3.set(2, 2, 4.3)), kdy: () => !!autoG, text: () => (poh.auto.c ? "Vyjet z garáže" : "Zajet do garáže"), klik: () => { poh.auto.c ^= 1; poh.vrata.c = 1; } },
-    { p: () => (vGarazi() ? [8.15, .85, 2.75] : [autoG.position.x, 1.0, autoG.position.z + 2.15]), n: [0, 0, 1], box: () => autoB.setFromCenterAndSize(v3.set(autoG.position.x, 1.0, autoG.position.z + 2.12), s3.set(1.7, .6, .2)), kdy: () => autoG && (poh.auto.k < .5 || poh.vrata.k > .5), text: rozs("auto", "světla auta"), klik: () => prepni("auto") },
-    { p: [-1.35, .9, 5.15], box: kv(-1.35, .55, 5.15, 1.0, 1.1, 1.0), text: () => (ohenZap && !srazky() ? "Uhasit oheň" : "Zapálit oheň"), klik: () => {
-      if (srazky()) return hlaska(S.poc === "snih" ? "Ve sněhu oheň nechytne" : "V dešti oheň nechytne");
+    { p: () => (vGarazi() ? [7.2, .85, 2.75] : [autoG.position.x, 1.75, autoG.position.z]), box: () => autoB.setFromCenterAndSize(v3.set(autoG.position.x, vGarazi() ? .85 : 1.05, vGarazi() ? 2.5 : autoG.position.z), vGarazi() ? s3.set(1.9, 1.5, .5) : s3.set(2, 2, 4.3)), kdy: () => !!autoG, text: () => (poh.auto.c ? jT("Vyjet z garáže", "Drive out of the garage") : jT("Zajet do garáže", "Park in the garage")), klik: () => { poh.auto.c ^= 1; poh.vrata.c = 1; } },
+    { p: () => (vGarazi() ? [8.15, .85, 2.75] : [autoG.position.x, 1.0, autoG.position.z + 2.15]), n: [0, 0, 1], box: () => autoB.setFromCenterAndSize(v3.set(autoG.position.x, 1.0, autoG.position.z + 2.12), s3.set(1.7, .6, .2)), kdy: () => autoG && (poh.auto.k < .5 || poh.vrata.k > .5), text: rozs("auto", "světla auta", "the car lights"), klik: () => prepni("auto") },
+    { p: [-1.35, .9, 5.15], box: kv(-1.35, .55, 5.15, 1.0, 1.1, 1.0), text: () => (ohenZap && !srazky() ? jT("Uhasit oheň", "Put out the fire") : jT("Zapálit oheň", "Light the fire")), klik: () => {
+      if (srazky()) return hlaska(S.poc === "snih" ? jT("Ve sněhu oheň nechytne", "The fire won't light in the snow") : jT("V dešti oheň nechytne", "The fire won't light in the rain"));
       ohenZap = !ohenZap; } },
-    { p: [-3.4, 1.9, 3.1], n: [0, 0, 1], box: kv(-2.2, 1.35, 2.95, 4.2, 2.45, .3), text: rozs("obyvak", "v obýváku"), klik: () => prepni("obyvak") },
-    { p: [3.5, 1.75, 3.1], n: [0, 0, 1], box: kv(3.5, 1.5, 2.95, 2, 1.8, .3), text: rozs("loznice", "v ložnici"), klik: () => prepni("loznice") },
-    { p: [2.22, 1.95, 3.2], n: [0, 0, 1], box: kv(2.22, 1.95, 3.1, .35, .5, .4), text: rozs("venku", "venku"), klik: () => prepni("venku") },
-    { p: [-.2, 1.5, 9.4], box: kv(-.2, .9, 9.3, .7, 1.6, .9), text: () => (poh.posta.c ? "Zavřít schránku" : "Podívat se do schránky"), klik: () => { poh.posta.c ^= 1; } },
-    { p: [-9.6, 5.4, -3.4], box: kv(-9.6, 5.0, -3.4, 4.6, 4.4, 4.6), text: () => "Vyplašit ptáky", klik: () => { if (ptT > 7) ptT = 0; } },
-    { p: () => [3.35, 1.0, 6.9], box: kv(3.35, .95, 6.6, 1, 1.9, 1), kdy: () => A.snih > .75, text: () => "Pozdravit sněhuláka", klik: () => { poh.klobouk.k = 0; poh.klobouk.c = 1; } },
+    { p: [-3.4, 1.9, 3.1], n: [0, 0, 1], box: kv(-2.2, 1.35, 2.95, 4.2, 2.45, .3), text: rozs("obyvak", "v obýváku", "the living room lights"), klik: () => prepni("obyvak") },
+    { p: [3.5, 1.75, 3.1], n: [0, 0, 1], box: kv(3.5, 1.5, 2.95, 2, 1.8, .3), text: rozs("loznice", "v ložnici", "the bedroom lights"), klik: () => prepni("loznice") },
+    { p: [2.22, 1.95, 3.2], n: [0, 0, 1], box: kv(2.22, 1.95, 3.1, .35, .5, .4), text: rozs("venku", "venku", "the porch light"), klik: () => prepni("venku") },
+    { p: [-.2, 1.5, 9.4], box: kv(-.2, .9, 9.3, .7, 1.6, .9), text: () => (poh.posta.c ? jT("Zavřít schránku", "Close the mailbox") : jT("Podívat se do schránky", "Check the mailbox")), klik: () => { poh.posta.c ^= 1; } },
+    { p: [-9.6, 5.4, -3.4], box: kv(-9.6, 5.0, -3.4, 4.6, 4.4, 4.6), text: () => jT("Vyplašit ptáky", "Scare the birds"), klik: () => { if (ptT > 7) ptT = 0; } },
+    { p: () => [3.35, 1.0, 6.9], box: kv(3.35, .95, 6.6, 1, 1.9, 1), kdy: () => A.snih > .75, text: () => jT("Pozdravit sněhuláka", "Say hi to the snowman"), klik: () => { poh.klobouk.k = 0; poh.klobouk.c = 1; } },
     // uvnitř (v půdorysu)
-    { p: [2.2, 2.0, 1.35], box: kv(2.3, 1.1, 1.35, .5, 2.1, 1.0), kdy: () => S.pohled === "pudorys", text: dvere("d_loznice", "dveře do ložnice"), klik: () => { poh.d_loznice.c ^= 1; } },
-    { p: [2.2, 2.0, -1.15], box: kv(2.3, 1.1, -1.15, .5, 2.1, 1.0), kdy: () => S.pohled === "pudorys", text: dvere("d_pracovna", "dveře do pracovny"), klik: () => { poh.d_pracovna.c ^= 1; } },
-    { p: [-2.6, .9, .2], box: kv(-2.6, .6, .2, 2, .6, 1.2), kdy: () => S.pohled === "pudorys", text: rozs("obyvak", "v obýváku"), klik: () => prepni("obyvak") },
-    { p: [1.6, 1.3, .3], box: kv(1.3, .5, 1.3, 1.5, .5, 2.6), kdy: () => S.pohled === "pudorys", text: rozs("predsin", "v předsíni"), klik: () => prepni("predsin") },
-    { p: [3.8, .8, 1.3], box: kv(3.8, .5, 1.2, 1.5, .5, 2), kdy: () => S.pohled === "pudorys", text: rozs("loznice", "v ložnici"), klik: () => prepni("loznice") },
-    { p: [3.8, .8, -1.7], box: kv(3.8, .5, -1.7, 1.5, .5, 2), kdy: () => S.pohled === "pudorys", text: rozs("pracovna", "v pracovně"), klik: () => prepni("pracovna") },
+    { p: [2.2, 2.0, 1.35], box: kv(2.3, 1.1, 1.35, .5, 2.1, 1.0), kdy: () => S.pohled === "pudorys", text: dvere("d_loznice", "dveře do ložnice", "the bedroom door"), klik: () => { poh.d_loznice.c ^= 1; } },
+    { p: [2.2, 2.0, -1.15], box: kv(2.3, 1.1, -1.15, .5, 2.1, 1.0), kdy: () => S.pohled === "pudorys", text: dvere("d_pracovna", "dveře do pracovny", "the study door"), klik: () => { poh.d_pracovna.c ^= 1; } },
+    { p: [-2.6, .9, .2], box: kv(-2.6, .6, .2, 2, .6, 1.2), kdy: () => S.pohled === "pudorys", text: rozs("obyvak", "v obýváku", "the living room lights"), klik: () => prepni("obyvak") },
+    { p: [1.6, 1.3, .3], box: kv(1.3, .5, 1.3, 1.5, .5, 2.6), kdy: () => S.pohled === "pudorys", text: rozs("predsin", "v předsíni", "the hallway light"), klik: () => prepni("predsin") },
+    { p: [3.8, .8, 1.3], box: kv(3.8, .5, 1.2, 1.5, .5, 2), kdy: () => S.pohled === "pudorys", text: rozs("loznice", "v ložnici", "the bedroom lights"), klik: () => prepni("loznice") },
+    { p: [3.8, .8, -1.7], box: kv(3.8, .5, -1.7, 1.5, .5, 2), kdy: () => S.pohled === "pudorys", text: rozs("pracovna", "v pracovně", "the study lights"), klik: () => prepni("pracovna") },
     // zahrada
-    { p: () => [dSekacka.position.x, .4, dSekacka.position.z], box: () => autoB.setFromCenterAndSize(v3.set(dSekacka.position.x, .25, dSekacka.position.z), s3.set(1, .7, 1)), text: () => (sekJede ? "Zastavit sekačku" : "Pustit sekačku"), klik: () => { sekJede = !sekJede; } },    { p: [-2.55, 1.35, -3.1], n: [0, 0, -1], box: kv(-3.1, 1.28, -2.95, 2.4, 2.35, .3), text: dvere("teras", "dveře na terasu"), klik: () => { poh.teras.c ^= 1; } },
-    { p: [3.5, 1.75, -3.1], n: [0, 0, -1], box: kv(3.5, 1.65, -2.95, 1.6, 1.5, .3), text: rozs("pracovna", "v pracovně"), klik: () => prepni("pracovna") },
-    { p: [-4.3, 2.2, -6.0], box: kv(-2.95, 2.3, -6.0, 4.2, .6, .5), text: rozs("retez", "světýlka"), klik: () => prepni("retez") },
-    { p: [-8.2, .65, -8.6], box: kv(-8.2, 1.2, -8.6, 1.6, 2.4, 1.5), text: () => "Zhoupnout", klik: () => { houp.amp = Math.min(.75, houp.amp + .45); } },
-    { p: [-3.1, .25, -10.6], box: kv(-2.7, .05, -10.9, 5.4, .2, 3.2), text: () => "Hodit kamínek", klik: () => {
-      if (A.snih > .7) return hlaska("Jezírko zamrzlo");
+    { p: () => [dSekacka.position.x, .4, dSekacka.position.z], box: () => autoB.setFromCenterAndSize(v3.set(dSekacka.position.x, .25, dSekacka.position.z), s3.set(1, .7, 1)), text: () => (sekJede ? jT("Zastavit sekačku", "Stop the mower") : jT("Pustit sekačku", "Start the mower")), klik: () => { sekJede = !sekJede; } },    { p: [-2.55, 1.35, -3.1], n: [0, 0, -1], box: kv(-3.1, 1.28, -2.95, 2.4, 2.35, .3), text: dvere("teras", "dveře na terasu", "the terrace door"), klik: () => { poh.teras.c ^= 1; } },
+    { p: [3.5, 1.75, -3.1], n: [0, 0, -1], box: kv(3.5, 1.65, -2.95, 1.6, 1.5, .3), text: rozs("pracovna", "v pracovně", "the study lights"), klik: () => prepni("pracovna") },
+    { p: [-4.3, 2.2, -6.0], box: kv(-2.95, 2.3, -6.0, 4.2, .6, .5), text: rozs("retez", "světýlka", "the string lights"), klik: () => prepni("retez") },
+    { p: [-8.2, .65, -8.6], box: kv(-8.2, 1.2, -8.6, 1.6, 2.4, 1.5), text: () => jT("Zhoupnout", "Push the swing"), klik: () => { houp.amp = Math.min(.75, houp.amp + .45); } },
+    { p: [-3.1, .25, -10.6], box: kv(-2.7, .05, -10.9, 5.4, .2, 3.2), text: () => jT("Hodit kamínek", "Skip a stone"), klik: () => {
+      if (A.snih > .7) return hlaska(jT("Jezírko zamrzlo", "The pond is frozen"));
       uVlna.value.set(-3.4 + Math.random() * 1.8, -11.4 + Math.random() * .9, 0); vlnT = 0; rybLek = 1; } },
-    { p: [-4.9, .25, -11.9], box: kv(-4.9, .1, -11.9, .7, .5, .7), kdy: () => A.snih < .5, text: rozs("jezirko", "jezírko"), klik: () => prepni("jezirko") },
-    { p: [7.8, 1.6, -7.4], box: kv(7.8, 1.2, -9.2, 2.6, 2.4, 3.6), text: rozs("sklenik", "skleník"), klik: () => prepni("sklenik") },
+    { p: [-4.9, .25, -11.9], box: kv(-4.9, .1, -11.9, .7, .5, .7), kdy: () => A.snih < .5, text: rozs("jezirko", "jezírko", "the pond light"), klik: () => prepni("jezirko") },
+    { p: [7.8, 1.6, -7.4], box: kv(7.8, 1.2, -9.2, 2.6, 2.4, 3.6), text: rozs("sklenik", "skleník", "the greenhouse light"), klik: () => prepni("sklenik") },
   ];
   // co zakrývá výhled na klikací místa
   const zakryva = [kv(0, 1.5, 0, 9.9, 3.0, 5.9), kv(0, 3.9, 0, 8, 1.6, 2.6), kv(7.3, 1.35, .1, 4.2, 2.6, 4.7)];

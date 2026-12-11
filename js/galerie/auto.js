@@ -1,8 +1,10 @@
 // Terénní auto: barvy laku, světla, jízda a rozložení na díly. Model z Blenderu (assets/3d/auto.glb).
 import * as THREE from "three";
 import { nactiModel, sAO, zare, kuzel, tlum, hladce, nahoda } from "./pomoc.js?v=3";
+// překlad textů (js/jazyk.js); vlastní jména, protože L a T jsou ve scénách i běžné proměnné
+const jT = (cs, en) => window.T(cs, en), jL = (cs, en) => window.L(cs, en);
 
-const BARVY = [["pisek", "Písková", "#b99a6b"], ["modra", "Modrá", "#2f5f8f"], ["zelena", "Zelená", "#4a5d43"], ["cervena", "Červená", "#a4301f"], ["bila", "Bílá", "#dcdcd6"]];
+const BARVY = [["pisek", jL("Písková", "Sand"), "#b99a6b"], ["modra", jL("Modrá", "Blue"), "#2f5f8f"], ["zelena", jL("Zelená", "Green"), "#4a5d43"], ["cervena", jL("Červená", "Red"), "#a4301f"], ["bila", jL("Bílá", "White"), "#dcdcd6"]];
 
 // materiály podle jmen z Blenderu
 export function materialyAuta(uAo, extra = null, klic = "") {
@@ -133,10 +135,10 @@ export async function postav({ renderer, reduceMotion, mobil, stav }) {
   const cilBarva = new THREE.Color(BARVY[0][2]);
   const camera = new THREE.PerspectiveCamera(30, 1.8, .1, 60);
   const ovl = {
-    barva: { typ: "barvy", popis: "Barva laku", volby: BARVY, ted: () => S.barva, nastav: (v) => { S.barva = v; cilBarva.set(BARVY.find((b) => b[0] === v)[2]); } },
-    svetla: { typ: "prepinac", popis: "Světla", ted: () => S.svetla, nastav: (v) => { S.svetla = v; } },
-    jizda: { typ: "prepinac", popis: "Jízda", ted: () => S.jizda, nastav: (v) => { S.jizda = v; if (v) { S.dily = 0; ovl.dily.obnov?.(); } } },
-    dily: { typ: "tah", popis: "Rozložit", min: 0, max: 100, krok: 1, ted: () => Math.round(S.dily * 100), nastav: (v) => { S.dily = v / 100; if (v > 2 && S.jizda) { S.jizda = false; ovl.jizda.obnov?.(); } } },
+    barva: { typ: "barvy", popis: jL("Barva laku", "Paint"), volby: BARVY, ted: () => S.barva, nastav: (v) => { S.barva = v; cilBarva.set(BARVY.find((b) => b[0] === v)[2]); } },
+    svetla: { typ: "prepinac", popis: jL("Světla", "Lights"), ted: () => S.svetla, nastav: (v) => { S.svetla = v; } },
+    jizda: { typ: "prepinac", popis: jL("Jízda", "Drive"), ted: () => S.jizda, nastav: (v) => { S.jizda = v; if (v) { S.dily = 0; ovl.dily.obnov?.(); } } },
+    dily: { typ: "tah", popis: jL("Rozložit", "Take apart"), min: 0, max: 100, krok: 1, ted: () => Math.round(S.dily * 100), nastav: (v) => { S.dily = v / 100; if (v > 2 && S.jizda) { S.jizda = false; ovl.jizda.obnov?.(); } } },
   };
   return {
     scene, camera,
@@ -166,7 +168,7 @@ export async function postav({ renderer, reduceMotion, mobil, stav }) {
       for (const [o, k] of odlesky) { if (o.isSprite) o.material.opacity = sv * k; else o.material.uniforms.sila.value = sv * k; o.visible = sv > .01; }
       refl.intensity = sv * 160; key.intensity = 1.6 - l * 1.15; scene.environmentIntensity = 1 - l * .62;
       UP.t.value += dt * j; UP.sila.value = j; UP.px.value = renderer.domElement.height * 1.6; prach.visible = j > .01;
-      stav(A.dily > .5 ? `${model.children.length} dílů` : "");
+      stav(A.dily > .5 ? `${model.children.length} ${jT("dílů", "parts")}` : "");
     },
   };
 }

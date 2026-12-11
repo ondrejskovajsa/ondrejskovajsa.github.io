@@ -1,5 +1,5 @@
 // Úvodní animace:
-//  1) barevná plocha, v rozích popisky
+//  1) tmavý reliéf z trojúhelníků (světlo jde za kurzorem), v rozích popisky
 //     → brána „Vstoupit“: prohlížeč pustí zvuk až po kliknutí, takže tím se zvuk zapne pro celé intro
 //       (když prohlížeč zvuk povolí sám, brána se přeskočí)
 //  2) obří zkosené logo se ve 3D oddálí a narovná, za ním letí obrysové ozvěny
@@ -19,7 +19,6 @@
   const ui = intro.querySelectorAll(".intro-ui > span");
   const canvas = intro.querySelector(".intro-px");
   const ctx = canvas.getContext("2d");
-  const color = getComputedStyle(root).getPropertyValue("--accent").trim() || "#ff6a3d";
   document.getElementById("intro-year").textContent = new Date().getFullYear();
   let finished = false;
   const snd = window.zvuk;
@@ -32,17 +31,13 @@
 
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  // Plátno přes celou obrazovku, zatím plně vybarvené
+  // Plátno přes celou obrazovku (kreslí ho reliéf níž)
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const W = window.innerWidth, H = window.innerHeight;
-  canvas.width = W * dpr; canvas.height = H * dpr;
-  ctx.scale(dpr, dpr);
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, W, H);
-  intro.style.background = "transparent";
 
   // Během brány: tlačítko Vstoupit / Enter = se zvukem, „bez zvuku“ / Esc = bez zvuku. Potom kliknutí / klávesa úvod přeskočí.
   const onClick = (e) => {
+    if (e.target.closest?.(".jazyk")) return; // přepínač jazyka úvod nepřeskočí ani nepotvrdí
     // klik / klávesa, která bránu potvrdila, nesmí hned intro přeskočit
     if (!gating) { if (performance.now() - gateDone > 500) finish(); return; }
     // jen samotná tlačítka, klik vedle nic nevybere (dřív se kvůli tomu omylem zapnul zvuk)
@@ -50,6 +45,7 @@
     else if (e.target.closest(".intro-enter")) choose(true);
   };
   const onKey = (e) => {
+    if (e.target.closest?.(".jazyk") && (e.key === "Enter" || e.key === " ")) return; // ovládá přepínač jazyka
     if (!gating) { if (performance.now() - gateDone > 500) finish(); return; }
     if (e.key === "Tab") return;
     e.preventDefault();
@@ -62,127 +58,94 @@
     if (finished) return;
     finished = true;
     root.classList.remove("intro-on", "intro-out");
+    relief.stop();
     snd?.allowMusic?.();
     intro.remove();
     window.removeEventListener("keydown", onKey);
   };
   const safety = () => setTimeout(finish, 8000); // pojistka, kdyby se cokoli zaseklo
 
-  // Živé pozadí brány: vrstevnice jako na topografické mapě, které se pomalu přelévají.
-  // Kurzor v mapě zvedá „kopec“ (čáry se kolem něj stáčí do kroužků) a při pohybu z něj
-  // vybíhají vlny, které terén rozvlní a doznějí.
-  // Když je kurzor na některém z tlačítek, efekt se uklidní, aby se za tlačítkem nic nehýbalo.
-  const gateWaves = (cv) => {
-    const c = cv.getContext("2d");
-    const ink = "11,11,12";
-    // Perlinův šum 2D
-    const perm = new Uint8Array(512);
-    { const p = Array.from({ length: 256 }, (_, i) => i);
-      for (let i = 255; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [p[i], p[j]] = [p[j], p[i]]; }
-      for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
-    const grad = (h, x, y) => ((h & 1) ? -x : x) + ((h & 2) ? -y : y) * ((h & 4) ? .5 : 1);
-    const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
-    const noise = (x, y) => {
-      const X = Math.floor(x), Y = Math.floor(y), xf = x - X, yf = y - Y, xi = X & 255, yi = Y & 255;
-      const u = fade(xf), v = fade(yf);
-      const aa = perm[perm[xi] + yi], ab = perm[perm[xi] + yi + 1], ba = perm[perm[xi + 1] + yi], bb = perm[perm[xi + 1] + yi + 1];
-      const x1 = grad(aa, xf, yf) + u * (grad(ba, xf - 1, yf) - grad(aa, xf, yf));
-      const x2 = grad(ab, xf, yf - 1) + u * (grad(bb, xf - 1, yf - 1) - grad(ab, xf, yf - 1));
-      return x1 + v * (x2 - x1);
-    };
-
-    const G = 11; // velikost buňky mřížky v px
-    let w = 0, h = 0, cols = 0, rows = 0, f = new Float32Array(0);
-    const resize = () => {
+  // Pozadí úvodu: tmavý reliéf z trojúhelníkových plošek. Každý bod sítě má náhodnou výšku
+  // a každá ploška se nasvítí podle toho, jak je natočená ke světlu. Hlavní světlo pomalu
+  // obchází, druhé (bodové) nese kurzor; na dotykových displejích krouží samo.
+  const relief = (() => {
+    let w = 0, h = 0, P = [], T = [], stopped = false, raf = 0, last = 0, barvy = new Uint8Array(0);
+    let mx = null, my = null, px = W / 2, py = H / 2;
+    const build = () => {
       w = window.innerWidth; h = window.innerHeight;
-      cv.width = w * dpr; cv.height = h * dpr;
-      c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cols = Math.ceil(w / G) + 1; rows = Math.ceil(h / G) + 1;
-      f = new Float32Array(cols * rows);
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const S = Math.max(58, Math.min(w, h) / 8), R = S * .866;
+      const cols = Math.ceil(w / S) + 3, rows = Math.ceil(h / R) + 3;
+      P = []; T = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const z = Math.random() * S * 1.15;
+        P.push({ x: (c - 1) * S + (r % 2) * S / 2 + (Math.random() - .5) * S * .55, y: (r - 1) * R + (Math.random() - .5) * R * .55, z, z0: z, f: Math.random() * 6.283, a: S * .07 });
+      }
+      const id = (r, c) => r * cols + c;
+      for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
+        if (r % 2 === 0) T.push([id(r, c), id(r, c + 1), id(r + 1, c)], [id(r + 1, c), id(r + 1, c + 1), id(r, c + 1)]);
+        else T.push([id(r, c), id(r, c + 1), id(r + 1, c + 1)], [id(r + 1, c), id(r + 1, c + 1), id(r, c)]);
+      }
     };
-    resize();
-    window.addEventListener("resize", resize);
-
-    let tx = null, ty = null, mx = 0, my = 0, lift = 0, lx = 0, ly = 0, power = 1;
-    const ripples = [];
-    const ripple = (x, y, a) => { ripples.push({ x, y, a, t0: performance.now() }); if (ripples.length > 10) ripples.shift(); };
-    const move = (e) => {
-      if (e.pointerType === "touch" && e.buttons === 0) return;
-      if (e.target.closest("button")) { tx = ty = null; return; } // na tlačítku efekt nefunguje
-      // návrat z tlačítka: kopec nepřejede pod ním, ale vyroste znovu u kurzoru
-      if (tx === null) { lx = e.clientX; ly = e.clientY; if (lift < .15) { mx = lx; my = ly; } }
-      tx = e.clientX; ty = e.clientY;
-      const d = Math.hypot(tx - lx, ty - ly);
-      if (d > 70) { ripple(tx, ty, Math.min(.12 + d * .0012, .3)); lx = tx; ly = ty; }
-    };
-    gate.addEventListener("pointermove", move);
-    gate.addEventListener("pointerleave", () => { tx = ty = null; });
-
-    const t0 = performance.now();
-    let drawn = 0;
+    const onMove = (e) => { if (e.pointerType === "touch" && e.buttons === 0) return; mx = e.clientX; my = e.clientY; };
+    const onLeave = () => { mx = my = null; };
     const frame = (now) => {
-      if (!gate.isConnected || finished) { window.removeEventListener("resize", resize); return; }
-      // mapa se vlní pomalu, stačí jí ~40 snímků za sekundu; zbytek výkonu má 3D klávesa
-      if (now - drawn < 22) { requestAnimationFrame(frame); return; }
-      const step60 = Math.min(4, (now - drawn) / 16.7); // aby pohyb nezávisel na počtu snímků
-      drawn = now;
-      const ease = (k) => 1 - Math.pow(1 - k, step60);
-      const t = (now - t0) / 1000;
-      if (tx !== null) { mx += (tx - mx) * ease(.1); my += (ty - my) * ease(.1); }
-      lift += ((tx !== null ? 1 : 0) - lift) * ease(tx !== null ? .04 : .12);
-      power += ((tx !== null ? 1 : 0) - power) * ease(.12); // síla vln, mimo mapu rychle doznějí
-      if (power < .02) ripples.length = 0;
-      for (let i = ripples.length - 1; i >= 0; i--) if (now - ripples[i].t0 > 2600) ripples.splice(i, 1);
-      const rs = ripples.map((q) => { const age = (now - q.t0) / 1000; return { x: q.x, y: q.y, front: age * 380, a: q.a * power * Math.exp(-age * 1.6) }; });
-
-      // výškové pole: dvě oktávy šumu, každá se posouvá jinam → terén se pomalu přelévá
-      const s1 = 1 / 560, s2 = 1 / 230;
-      for (let j = 0, k = 0; j < rows; j++) {
-        const y = j * G;
-        for (let i = 0; i < cols; i++, k++) {
-          const x = i * G;
-          let v = noise(x * s1 + t * .035, y * s1 - t * .02) + .28 * noise(x * s2 - t * .05, y * s2 + t * .03 + 40);
-          // kopec pod kurzorem
-          const dx = x - mx, dy = y - my, dd = dx * dx + dy * dy;
-          if (lift > .01 && dd < 160000) v += lift * .55 * Math.exp(-dd / 17000);
-          // vlny od pohybu
-          for (const q of rs) {
-            const qx = x - q.x, qy = y - q.y, z = Math.sqrt(qx * qx + qy * qy) - q.front;
-            if (z > -160 && z < 160) v += q.a * Math.sin(z * .045) * Math.exp(-(z * z) / 6400);
-          }
-          f[k] = v;
-        }
+      if (stopped) return;
+      raf = requestAnimationFrame(frame);
+      if (now - last < 28) return; // stačí ~35 snímků za sekundu, zbytek výkonu má 3D klávesa
+      const step = Math.min(4, (now - last) / 16.7); last = now;
+      const t = now / 1000, H0 = Math.min(w, h) * .5;
+      const ax = mx ?? w * (.5 + .34 * Math.sin(t * .21)), ay = my ?? h * (.46 + .3 * Math.sin(t * .29 + 1));
+      const k = 1 - Math.pow(.92, step);
+      px += (ax - px) * k; py += (ay - py) * k;
+      const an = t * .11, lx = -.5 + Math.cos(an) * .3, ly = -.6 + Math.sin(an) * .25, lz = .62, ll = Math.hypot(lx, ly, lz);
+      for (const p of P) p.z = p.z0 + Math.sin(t * .45 + p.f) * p.a;
+      ctx.lineWidth = .9; ctx.lineJoin = "round";
+      if (barvy.length !== T.length) barvy = new Uint8Array(T.length);
+      let ti = 0;
+      for (const [i, j, q] of T) {
+        const A = P[i], B = P[j], C = P[q];
+        const ux = B.x - A.x, uy = B.y - A.y, uz = B.z - A.z, vx = C.x - A.x, vy = C.y - A.y, vz = C.z - A.z;
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+        const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
+        const cx = (A.x + B.x + C.x) / 3, cy = (A.y + B.y + C.y) / 3, cz = (A.z + B.z + C.z) / 3;
+        const d = Math.max(0, (nx * lx + ny * ly + nz * lz) / ll);
+        const qx = px - cx, qy = py - cy, qz = H0 - cz, ql = Math.hypot(qx, qy, qz);
+        const pd = Math.max(0, (nx * qx + ny * qy + nz * qz) / ql) * Math.exp(-(qx * qx + qy * qy) / (H0 * H0 * 1.6));
+        const v = Math.min(235, 5 + 78 * d * d * d * d + 165 * pd * pd * pd * pd) | 0;
+        barvy[ti++] = v;
+        ctx.fillStyle = ctx.strokeStyle = `rgb(${v},${v},${v + 2})`;
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(C.x, C.y); ctx.closePath();
+        ctx.fill(); ctx.stroke();
       }
-
-      // vrstevnice metodou „marching squares“: pro každou buňku jen hladiny, které jí procházejí
-      const step = .085;
-      c.clearRect(0, 0, w, h);
-      c.beginPath();
-      for (let j = 0; j < rows - 1; j++) {
-        for (let i = 0; i < cols - 1; i++) {
-          const k = j * cols + i;
-          const a = f[k], b = f[k + 1], d = f[k + cols], e = f[k + cols + 1];
-          const lo = Math.min(a, b, d, e), hi = Math.max(a, b, d, e);
-          const x0 = i * G, y0 = j * G;
-          for (let lv = Math.ceil(lo / step) * step; lv < hi; lv += step) {
-            // body na hranách buňky (horní a–b, pravá b–e, dolní d–e, levá a–d)
-            const pts = [];
-            if ((a < lv) !== (b < lv)) pts.push(x0 + G * (lv - a) / (b - a), y0);
-            if ((b < lv) !== (e < lv)) pts.push(x0 + G, y0 + G * (lv - b) / (e - b));
-            if ((d < lv) !== (e < lv)) pts.push(x0 + G * (lv - d) / (e - d), y0 + G);
-            if ((a < lv) !== (d < lv)) pts.push(x0, y0 + G * (lv - a) / (d - a));
-            c.moveTo(pts[0], pts[1]); c.lineTo(pts[2], pts[3]);
-            if (pts.length === 8) { c.moveTo(pts[4], pts[5]); c.lineTo(pts[6], pts[7]); }
-          }
-        }
-      }
-      c.strokeStyle = `rgba(${ink},.27)`;
-      c.lineWidth = 1.1;
-      c.stroke();
-      requestAnimationFrame(frame);
+      // tmavší okraje, ať oko zůstane uprostřed u tlačítka
+      const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .25, w / 2, h / 2, Math.hypot(w, h) * .62);
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.6)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      // reliéf zakrývá celou obrazovku, takže pozadí úvodu může být průhledné: při rozpadu je pod ním rovnou web
+      if (intro.style.background !== "transparent") intro.style.background = "transparent";
     };
-    requestAnimationFrame(frame);
-  };
+    build();
+    window.addEventListener("resize", build);
+    window.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerleave", onLeave);
+    raf = requestAnimationFrame(frame);
+    return {
+      get w() { return w; }, get h() { return h; },
+      // trojúhelníky z posledního snímku i s barvou (ztmavení okrajů započtené), pro rozpad úvodu
+      tris() {
+        const r0 = Math.min(w, h) * .25, r1 = Math.hypot(w, h) * .62;
+        return T.map(([i, j, q], n) => {
+          const A = P[i], B = P[j], C = P[q], mx = (A.x + B.x + C.x) / 3, my = (A.y + B.y + C.y) / 3;
+          const vg = 1 - .6 * Math.min(1, Math.max(0, (Math.hypot(mx - w / 2, my - h / 2) - r0) / (r1 - r0)));
+          return { mx, my, p: [A.x - mx, A.y - my, B.x - mx, B.y - my, C.x - mx, C.y - my], v: (barvy[n] || 5) * vg };
+        });
+      },
+      stop() { stopped = true; cancelAnimationFrame(raf); window.removeEventListener("resize", build); window.removeEventListener("pointermove", onMove); document.removeEventListener("pointerleave", onLeave); },
+    };
+  })();
 
   const askGate = () => new Promise((resolve) => {
     gating = true;
@@ -191,7 +154,6 @@
     const btn = intro.querySelector(".intro-enter");
     // magnetické tlačítko: táhne se ke kurzoru, světlá výplň vyjede z místa, kde kurzor vjel do kruhu
     const core = btn.querySelector(".enter-core");
-    gateWaves(gate.querySelector(".gate-bg"));
     const magnet = (e) => {
       if (!gating || e.pointerType === "touch") return;
       // nad „bez zvuku“ se tlačítko nepřitahuje, jinak by na něj vjelo
@@ -214,6 +176,7 @@
       if (!gating) return;
       gating = false;
       gateDone = performance.now();
+      try { sessionStorage.setItem("vstoupeno", "1"); } catch {} // další obnovení už nebude skákat nahoru (skript v <head>)
       if (withSound) btn.classList.add("stisk"); // klávesa se zamáčkne (js/brana3d.js)
       // se zvukem: počkáme, až prohlížeč zvuk opravdu pustí, a zahrajeme úvodní akord
       const ready = withSound
@@ -302,30 +265,44 @@
     ], { duration: 750, easing: "cubic-bezier(.65,0,.25,1)", fill: "forwards" }).finished;
   };
 
-  // Plocha se rozpadne na čtverečky od středu ven, s trochou náhody
+  // Reliéf se rozpadne po jednotlivých trojúhelnících od středu ven: každý krátce problikne,
+  // zmenší se do svého středu, trochu se pootočí a zmizí. Pod nimi se objeví web.
   const dissolve = () => new Promise((resolve) => {
+    const tris = relief.tris();
+    relief.stop();
     play("sparkle", { dur: 0.75 });
-    const cell = W < 700 ? 22 : 30;
-    const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
-    const cx = W / 2, cy = H / 2, maxD = Math.hypot(cx, cy);
-    const cells = [];
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        const d = Math.hypot(x * cell + cell / 2 - cx, y * cell + cell / 2 - cy) / maxD;
-        cells.push({ x: x * cell, y: y * cell, t: d * 520 + Math.random() * 260 });
-      }
-    }
-    const flash = 90; // jak dlouho čtvereček problikne světlou barvou, než zmizí
-    const end = Math.max(...cells.map((c) => c.t)) + flash;
+    const w = relief.w, h = relief.h, cx = w / 2, cy = h / 2, maxD = Math.hypot(cx, cy);
+    const DUR = 430;
+    for (const t of tris) { t.t0 = Math.hypot(t.mx - cx, t.my - cy) / maxD * 560 + Math.random() * 260; t.rot = (Math.random() - .5) * 2.4; }
+    const end = Math.max(...tris.map((t) => t.t0)) + DUR;
     const start = performance.now();
+    ctx.lineJoin = "round";
     const frame = (now) => {
-      const t = now - start;
-      ctx.clearRect(0, 0, W, H);
-      for (const c of cells) {
-        if (t < c.t) { ctx.fillStyle = color; ctx.fillRect(c.x, c.y, cell, cell); }
-        else if (t < c.t + flash) { ctx.fillStyle = "#ffd9cc"; ctx.fillRect(c.x, c.y, cell, cell); }
+      const tt = now - start;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      for (const t of tris) {
+        const k = (tt - t.t0) / DUR;
+        if (k >= 1) continue;
+        let v = t.v, s = 1, rot = 0;
+        if (k > 0) {
+          const e = k * k * (3 - 2 * k);
+          s = 1 - e; rot = t.rot * e;
+          v += (230 - v) * (k < .2 ? k / .2 : 1 - (k - .2) / .8) * .55; // krátké zablesknutí
+        }
+        const c = `rgb(${v | 0},${v | 0},${(v + 2) | 0})`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.translate(t.mx, t.my);
+        if (rot) ctx.rotate(rot);
+        if (s !== 1) ctx.scale(s, s);
+        ctx.fillStyle = ctx.strokeStyle = c;
+        ctx.lineWidth = k > 0 ? 0 : .9;
+        const p = t.p;
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.lineTo(p[4], p[5]); ctx.closePath();
+        ctx.fill(); if (k <= 0) ctx.stroke();
       }
-      if (t < end && !finished) requestAnimationFrame(frame); else resolve();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (tt < end && !finished) requestAnimationFrame(frame); else resolve();
     };
     requestAnimationFrame(frame);
   });
