@@ -98,7 +98,7 @@ if (zvuk && sndBtn) {
   const HOVER = [
     [".kr-sipka", 1.05],
     [".kr-snimek a", 0.9],
-    ["a.wk-link", 0.8],
+    [".app-nazev, a.wk-go", 0.8],
     [".tech li", 1.25],
     [".nav a, .snd, .mus, .logo", 1.1],
     [".btn, .copy, .keys-sound, .links a, .mail, .tel, .sec-head a", 1],
@@ -133,7 +133,7 @@ if (zvuk && sndBtn) {
     const count = box.querySelector(".kr-pocet b");
     const live = box.querySelector(".kr-hlas");
     const pad = (n) => String(n).padStart(2, "0");
-    let idx = 0, busy = null;
+    let idx = 0, busy = null, oznac = null;
     const mark = (i, on) => {
       slides[i].classList.toggle("is-on", on);
       slides[i].toggleAttribute("aria-hidden", !on);
@@ -148,6 +148,7 @@ if (zvuk && sndBtn) {
       const hadFocus = cur.contains(document.activeElement);
       idx = next;
       count.textContent = pad(idx + 1);
+      oznac?.();
       if (announce) live.textContent = `${idx + 1} z ${slides.length}: ${nxt.querySelector("b").textContent}`;
       if (hadFocus) nxt.querySelector("a").focus({ preventScroll: true });
       document.dispatchEvent(new CustomEvent("kr-zmena", { detail: { idx, dir } })); // 3D štos oken (js/modely.js)
@@ -178,11 +179,63 @@ if (zvuk && sndBtn) {
       const dy = e.changedTouches[0].clientY - sy, dx = e.changedTouches[0].clientX - sx;
       if (Date.now() - st < 400 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
     }, { passive: true });
+    // seznam webů vedle (široká obrazovka): najetí, kliknutí nebo Tab ukáže vybraný web
+    const seznam = document.createElement("ol");
+    seznam.className = "weby-seznam";
+    const tl = slides.map((sl, i) => {
+      const b = Object.assign(document.createElement("button"), { type: "button", className: "app-nazev", textContent: sl.querySelector("b").textContent });
+      if (sl.dataset.obor) b.append(Object.assign(document.createElement("span"), { textContent: sl.dataset.obor }));
+      let ceka = 0;
+      const ukaz = () => { clearTimeout(ceka); show(i, 1, false); };
+      b.addEventListener("click", ukaz);
+      b.addEventListener("focus", () => { if (b.matches(":focus-visible")) ukaz(); });
+      b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { clearTimeout(ceka); ceka = setTimeout(ukaz, 140); } });
+      b.addEventListener("pointerleave", () => clearTimeout(ceka));
+      const li = document.createElement("li");
+      li.append(b); seznam.append(li);
+      return b;
+    });
+    box.before(seznam);
+    oznac = () => tl.forEach((b, i) => b.setAttribute("aria-pressed", i === idx));
+    oznac();
     // po návratu z některého webu ukázat právě ten
     const back = window.navrat?.pos?.href;
     const from = back ? slides.findIndex((s) => s.querySelector("a").href === back) : -1;
     if (from > 0) show(from, 0, false);
   }
+}
+
+// ---------- Aplikace: najetí, kliknutí nebo Tab vybere, vpravo se ukáže model a popis ----------
+// Název jen přepíná, aplikaci otevírá až odkaz „Otevřít“.
+{
+  const apps = [...document.querySelectorAll(".app")];
+  const siroke = window.matchMedia("(min-width: 981px) and (hover: hover)"); // stejné jako v css/style.css
+  let ceka = 0;
+  const vyber = (app) => {
+    clearTimeout(ceka);
+    for (const x of apps) {
+      x.classList.toggle("on", x === app);
+      x.querySelector(".app-nazev")?.setAttribute("aria-pressed", x === app);
+    }
+  };
+  const start = apps.find((x) => x.querySelector("a").href === window.navrat?.pos?.href) || apps[0];
+  for (const app of apps) {
+    // krátká prodleva: šikmá cesta myši k popisu vpravo cestou nepřepne jinou aplikaci
+    app.addEventListener("pointerenter", () => { if (!siroke.matches) return; clearTimeout(ceka); ceka = setTimeout(vyber, 90, app); });
+    app.addEventListener("pointerleave", () => clearTimeout(ceka));
+    app.addEventListener("focusin", () => { if (siroke.matches) vyber(app); });
+    app.querySelector("h4").addEventListener("click", () => { if (siroke.matches) vyber(app); });
+  }
+  // na široké obrazovce je název tlačítko, v úzkých řádcích jen nadpis (odkaz je celý řádek)
+  const uprav = () => {
+    for (const app of apps) {
+      const h = app.querySelector("h4");
+      if (siroke.matches) h.innerHTML = `<button class="app-nazev" type="button">${h.textContent}</button>`;
+      else h.textContent = h.textContent;
+    }
+    vyber(siroke.matches ? apps.find((x) => x.classList.contains("on")) || start : null);
+  };
+  if (apps.length) { uprav(); siroke.addEventListener("change", uprav); }
 }
 
 // ---------- Návrat z projektu ----------
@@ -210,4 +263,16 @@ if (window.navrat?.pos) {
   restore();
   document.fonts?.ready.then(restore);
   addEventListener("load", restore, { once: true });
+}
+
+// ---------- Menu: zvýrazní sekci, která je právě na obrazovce ----------
+{
+  const odkazy = [...document.querySelectorAll('.nav a[href^="#"]')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const a = odkazy.find((x) => x.hash === "#" + e.target.id);
+    if (!e.isIntersecting) return a.removeAttribute("aria-current");
+    odkazy.forEach((x) => x.removeAttribute("aria-current")); // na rozhraní dvou sekcí svítí jen ta nová
+    a.setAttribute("aria-current", "true");
+  }), { rootMargin: "-40% 0px -59% 0px" });
+  odkazy.forEach((a) => { const c = document.querySelector(a.hash); if (c) io.observe(c); });
 }

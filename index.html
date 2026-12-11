@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ondřej Skovajsa – webový vývojář | weby, aplikace a nástroje</title>
-  <meta name="description" content="Ondřej Skovajsa, webový vývojář z Brna. Tvořím weby pro firmy, webové aplikace a praktické nástroje: fakturace s QR platbou, paleta barev z fotky, ořez fotek pro sociální sítě a další.">
+  <title>Ondřej Skovajsa – vývojář z Brna | weby, aplikace, 3D</title>
+  <meta name="description" content="Vývojář z Brna. Tvořím weby pro firmy, aplikace a 3D modely. Vyzkoušejte faktury s QR platbou, převodník souborů, ořez fotek nebo kostkovou hru.">
   <meta name="author" content="Ondřej Skovajsa">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://ondrejskovajsa.cz/">
@@ -14,15 +14,15 @@
   <meta property="og:locale" content="cs_CZ">
   <meta property="og:site_name" content="Ondřej Skovajsa">
   <meta property="og:url" content="https://ondrejskovajsa.cz/">
-  <meta property="og:title" content="Ondřej Skovajsa – webový vývojář">
-  <meta property="og:description" content="Weby pro firmy, webové aplikace a praktické nástroje, které lidi opravdu používají.">
+  <meta property="og:title" content="Ondřej Skovajsa – vývojář z Brna">
+  <meta property="og:description" content="Weby pro firmy, aplikace a 3D modely. Většinu si můžete vyzkoušet přímo v prohlížeči.">
   <meta property="og:image" content="https://ondrejskovajsa.cz/assets/og/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Ondřej Skovajsa – weby, webové aplikace a nástroje">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Ondřej Skovajsa – webový vývojář">
-  <meta name="twitter:description" content="Weby pro firmy, webové aplikace a praktické nástroje, které lidi opravdu používají.">
+  <meta name="twitter:title" content="Ondřej Skovajsa – vývojář z Brna">
+  <meta name="twitter:description" content="Weby pro firmy, aplikace a 3D modely. Většinu si můžete vyzkoušet přímo v prohlížeči.">
   <meta name="twitter:image" content="https://ondrejskovajsa.cz/assets/og/og.png">
   <script type="application/ld+json">
   {
@@ -38,7 +38,7 @@
         "email": "mailto:ondra@ondrejskovajsa.cz",
         "telephone": "+420739482656",
         "address": { "@type": "PostalAddress", "addressLocality": "Brno", "addressCountry": "CZ" },
-        "knowsAbout": ["Tvorba webů", "Webové aplikace", "JavaScript", "TypeScript", "Node.js", "Three.js", "Electron"],
+        "knowsAbout": ["Tvorba webů", "Webové aplikace", "JavaScript", "TypeScript", "Node.js", "Three.js", "3D grafika", "Electron"],
         "sameAs": ["https://github.com/ondrejskovajsa", "https://www.instagram.com/skovajsa.ondra/"]
       },
       {
@@ -81,7 +81,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=45">
+  <link rel="stylesheet" href="css/style.css?v=48">
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
   </script>
@@ -149,7 +149,9 @@
         <span class="logo-name">Ondřej Skovajsa</span>
       </a>
       <nav class="nav" aria-label="Hlavní navigace">
-        <a href="#prace">Práce</a>
+        <a href="#weby">Weby</a>
+        <a href="#aplikace">Aplikace</a>
+        <a href="#modely">3D modely</a>
         <a href="#o-mne">O mně</a>
         <a href="#kontakt">Kontakt</a>
         <button class="mus" id="mus" type="button" aria-pressed="true" aria-label="Hudba na pozadí" title="Hudba na pozadí"><canvas aria-hidden="true"></canvas></button>
@@ -170,7 +172,7 @@
       <div class="wrap hero-in">
         <div class="hero-text">
           <h1 id="hero-title">Ondřej Skovajsa</h1>
-          <p class="hero-lead">Vývojář z&nbsp;Brna. Dělám webové aplikace, desktopové nástroje a&nbsp;weby pro firmy – věci, které lidi opravdu používají, ne jen demo na jedno kliknutí.</p>
+          <p class="hero-lead">Jsem vývojář z&nbsp;Brna. Tvořím weby, webové a&nbsp;desktopové aplikace, 3D modely a&nbsp;hry. Většinu z&nbsp;nich si můžete vyzkoušet přímo&nbsp;tady.</p>
           <div class="hero-actions">
             <a class="btn btn-main" href="#prace">Moje práce</a>
             <a class="btn btn-ghost" href="mailto:ondra@ondrejskovajsa.cz">Napsat e-mail</a>
@@ -179,172 +181,171 @@
         <div class="keys" id="keys">
           <canvas aria-label="3D klávesy mechanické klávesnice, reagují na myš i na psaní" role="img"></canvas>
           <p class="keys-out" aria-live="polite"></p>
-          <p class="keys-hint" aria-hidden="true"><span class="hint-desk">Zkus psát na klávesnici: <kbd>O</kbd> <kbd>S</kbd> <kbd>G</kbd> <kbd>Enter</kbd></span><span class="hint-touch">Ťukej na klávesy – <b>O S G</b> a&nbsp;<b>↵</b></span></p>
+          <p class="keys-hint" aria-hidden="true"><span class="hint-desk">Zkuste psát na klávesnici: <kbd>O</kbd> <kbd>S</kbd> <kbd>G</kbd> <kbd>Enter</kbd></span><span class="hint-touch">Ťukněte na klávesy – <b>O S G</b> a&nbsp;<b>↵</b></span></p>
           <button class="keys-sound" id="keys-sound" type="button" aria-pressed="true">Zvuk: zapnutý</button>
         </div>
       </div>
+      <nav class="wrap rozcestnik" aria-label="Co tu najdete">
+        <a href="#weby"><b>Weby pro firmy</b><span>devět ukázkových webů</span></a>
+        <a href="#aplikace"><b>Aplikace</b><span>čtyři nástroje a&nbsp;jedna hra</span></a>
+        <a href="#modely"><b>3D modely</b><span>dům, auto a&nbsp;hodinky</span></a>
+      </nav>
     </section>
 
-    <section class="work" id="prace" aria-labelledby="prace-title">
+    <div id="prace">
+    <section class="work" id="weby" aria-labelledby="weby-title">
       <div class="wrap">
         <div class="sec-head">
-          <h2 id="prace-title">Práce</h2>
+          <h2 id="weby-title">Weby pro firmy</h2>
+          <p>Devět ukázkových webů pro různé obory, od pekárny po architektonický ateliér. Firmy jsou smyšlené, weby jsou kompletní a&nbsp;můžete si je&nbsp;projít.</p>
         </div>
-
-        <ol class="works">
-          <li class="wk wk-skupina" style="--c:94,234,160">
-            <div class="wk-link">
-              <div class="wk-uvod">
-              <div class="wk-head" aria-hidden="true">
-                <span class="wk-num">01</span>
-              </div>
-              <div class="wk-body">
-                <h3>Weby pro firmy</h3>
-                <p class="wk-url">9 ukázkových webů · firmy jsou smyšlené</p>
-                <p class="wk-text">Celé weby o&nbsp;několika stránkách – objednávka, rezervace, ceník i&nbsp;právní stránky. Každý má jednu věc navíc, která k&nbsp;oboru opravdu patří.</p>
-                <p class="wk-stack">HTML · GSAP · Three.js · MapLibre · Leaflet</p>
-              </div>
-              </div>
+        <div class="wk wk-skupina" style="--c:94,234,160">
               <div class="wk-karusel" role="region" aria-roledescription="karusel" aria-label="Ukázkové weby">
                 <button class="kr-sipka kr-nahoru" type="button" data-smer="1" aria-label="Další web"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg></button>
                 <div class="kr-okno">
                   <p class="kr-pocet" aria-hidden="true"><b>01</b> / 09</p>
                   <ol class="kr-pas">
-                    <li class="kr-snimek is-on" aria-roledescription="snímek" aria-label="1 z 9"><a href="https://pekarna.ondrejskovajsa.cz/"><img src="assets/weby/pekarna-u-splavu.webp" alt="Náhled webu Pekárna U Splavu" width="1120" height="700" decoding="async"><span class="kr-popis"><b>Pekárna U&nbsp;Splavu</b><span>Telč · košík s&nbsp;houskami ve 3D</span><i aria-hidden="true">Otevřít →</i></span></a></li>
-                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="2 z 9" aria-hidden="true"><a href="https://fyzioterapie.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/fyzioterapie-remes.webp" alt="Náhled webu Fyzioterapie Remeš" width="1120" height="700" decoding="async"><span class="kr-popis"><b>Fyzioterapie Remeš</b><span>Hradec Králové · figurína, kde ukážete, co bolí</span><i aria-hidden="true">Otevřít →</i></span></a></li>
-                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="3 z 9" aria-hidden="true"><a href="https://lesni-bouda.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/lesni-bouda.webp" alt="Náhled webu Lesní bouda" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Lesní bouda</b><span>Pec pod Sněžkou · 3D mapa hor s&nbsp;lanovkou</span><i aria-hidden="true">Otevřít →</i></span></a></li>
-                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="4 z 9" aria-hidden="true"><a href="https://barbershop.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/barbershop-kotva.webp" alt="Náhled webu Barbershop Kotva" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Barbershop Kotva</b><span>Ostrava · holičské křeslo ve 3D</span><i aria-hidden="true">Otevřít →</i></span></a></li>
-                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="5 z 9" aria-hidden="true"><a href="https://kvetinarstvi.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/kvetinarstvi-sedmikraska.webp" alt="Náhled webu Květinářství Sedmikráska" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Květinářství Sedmikráska</b><span>Písek · pokojovka ve 3D</span><i aria-hidden="true">Otevřít →</i></span></a></li>
-                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="6 z 9" aria-hidden="true"><a href="https://forno.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/forno.webp" alt="Náhled webu Pizzerie Forno" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Pizzerie Forno</b><span>Olomouc · objednávka s&nbsp;mapou rozvozu</span><i aria-hidden="true">Otevřít →</i></span></a></li>
-                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="7 z 9" aria-hidden="true"><a href="https://elektro.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/elektro-vavra.webp" alt="Náhled webu Elektro Vávra" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Elektro Vávra</b><span>Zlín · žárovka, která se při čtení rozsvítí</span><i aria-hidden="true">Otevřít →</i></span></a></li>
-                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="8 z 9" aria-hidden="true"><a href="https://architekti.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/atelier-safranek-kolarova.webp" alt="Náhled webu Šafránek & Kolářová" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Šafránek &amp; Kolářová</b><span>Brno · model domu se studií oslunění</span><i aria-hidden="true">Otevřít →</i></span></a></li>
-                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="9 z 9" aria-hidden="true"><a href="https://pujcovna.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/pujcovna-u-jezu.webp" alt="Náhled webu Půjčovna lodí U Jezu" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Půjčovna lodí U&nbsp;Jezu</b><span>Rožmberk · Vltava ve 3D</span><i aria-hidden="true">Otevřít →</i></span></a></li>
+                    <li class="kr-snimek is-on" aria-roledescription="snímek" aria-label="1 z 9"><a href="https://pekarna.ondrejskovajsa.cz/"><img src="assets/weby/pekarna-u-splavu.webp" alt="Náhled webu Pekárna U Splavu" width="1120" height="700" decoding="async"><span class="kr-popis"><b>Pekárna U&nbsp;Splavu</b><span>Telč · košík s&nbsp;houskami ve 3D</span><i aria-hidden="true">Otevřít web</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="2 z 9" aria-hidden="true"><a href="https://fyzioterapie.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/fyzioterapie-remes.webp" alt="Náhled webu Fyzioterapie Remeš" width="1120" height="700" decoding="async"><span class="kr-popis"><b>Fyzioterapie Remeš</b><span>Hradec Králové · figurína, kde ukážete, co bolí</span><i aria-hidden="true">Otevřít web</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="3 z 9" data-obor="horská chata" aria-hidden="true"><a href="https://lesni-bouda.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/lesni-bouda.webp" alt="Náhled webu Lesní bouda" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Lesní bouda</b><span>Pec pod Sněžkou · 3D mapa hor s&nbsp;lanovkou</span><i aria-hidden="true">Otevřít web</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="4 z 9" aria-hidden="true"><a href="https://barbershop.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/barbershop-kotva.webp" alt="Náhled webu Barbershop Kotva" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Barbershop Kotva</b><span>Ostrava · holičské křeslo ve 3D</span><i aria-hidden="true">Otevřít web</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="5 z 9" aria-hidden="true"><a href="https://kvetinarstvi.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/kvetinarstvi-sedmikraska.webp" alt="Náhled webu Květinářství Sedmikráska" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Květinářství Sedmikráska</b><span>Písek · pokojovka ve 3D</span><i aria-hidden="true">Otevřít web</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="6 z 9" aria-hidden="true"><a href="https://forno.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/forno.webp" alt="Náhled webu Pizzerie Forno" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Pizzerie Forno</b><span>Olomouc · objednávka s&nbsp;mapou rozvozu</span><i aria-hidden="true">Otevřít web</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="7 z 9" aria-hidden="true"><a href="https://elektro.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/elektro-vavra.webp" alt="Náhled webu Elektro Vávra" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Elektro Vávra</b><span>Zlín · žárovka, která se při čtení rozsvítí</span><i aria-hidden="true">Otevřít web</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="8 z 9" data-obor="architekti" aria-hidden="true"><a href="https://architekti.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/atelier-safranek-kolarova.webp" alt="Náhled webu Šafránek & Kolářová" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Šafránek &amp; Kolářová</b><span>Brno · model domu se studií oslunění</span><i aria-hidden="true">Otevřít web</i></span></a></li>
+                    <li class="kr-snimek" aria-roledescription="snímek" aria-label="9 z 9" aria-hidden="true"><a href="https://pujcovna.ondrejskovajsa.cz/" tabindex="-1"><img src="assets/weby/pujcovna-u-jezu.webp" alt="Náhled webu Půjčovna lodí U Jezu" width="1120" height="700" loading="lazy" decoding="async"><span class="kr-popis"><b>Půjčovna lodí U&nbsp;Jezu</b><span>Rožmberk · Vltava ve 3D</span><i aria-hidden="true">Otevřít web</i></span></a></li>
                   </ol>
                 </div>
                 <button class="kr-sipka kr-dolu" type="button" data-smer="-1" aria-label="Předchozí web"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5 12 15.5l7-7"/></svg></button>
                 <p class="kr-hlas" aria-live="polite"></p>
               </div>
-            </div>
-          </li>
+        </div>
+      </div>
+    </section>
 
-          <li class="wk wk-galerie" style="--c:120,190,255">
-            <div class="gl-uvod">
-              <span class="wk-num" aria-hidden="true">02</span>
-              <div class="wk-body">
-                <h3>3D modely</h3>
-                <p class="wk-text">Modely, které se dají prozkoumat přímo v&nbsp;prohlížeči. U&nbsp;domu přepnete počasí a&nbsp;denní dobu, auto přebarvíte a&nbsp;rozložíte na díly, hodinky ukazují váš čas.</p>
-                <p class="wk-stack">Blender · Three.js · GLSL</p>
-              </div>
-            </div>
+    <section class="work" id="aplikace" aria-labelledby="aplikace-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="aplikace-title">Aplikace</h2>
+          <p>Čtyři nástroje a&nbsp;jedna hra. Jsou zdarma a&nbsp;běží přímo v&nbsp;prohlížeči, bez instalace.</p>
+        </div>
+        <div class="wk wk-aplikace" style="--c:139,124,255">
+            <ul class="apps">
+              <li class="app" style="--c:139,124,255">
+                <div class="app-in">
+                  <h4>Faktury</h4>
+                  <p class="app-co">vystavení a&nbsp;tisk do PDF</p>
+                  <div class="app-detail">
+                    <div class="wk-model" data-model="faktura" aria-hidden="true"><canvas></canvas></div>
+                    <div class="app-popis">
+                      <p class="wk-url">faktury.ondrejskovajsa.cz</p>
+                      <p class="wk-text">Po zadání IČO se údaje firmy doplní z&nbsp;registru ARES. Faktura obsahuje QR platbu a&nbsp;lze ji uložit do PDF.<span class="app-vic"> Pro plátce i&nbsp;neplátce DPH. Data zůstávají ve vašem prohlížeči.</span></p>
+                      <p class="wk-stack">JavaScript · ARES API · QR Platba</p>
+                      <a class="wk-go" href="https://faktury.ondrejskovajsa.cz/" aria-label="Otevřít Faktury">Otevřít aplikaci</a>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="app" style="--c:251,146,60">
+                <div class="app-in">
+                  <h4>Převodník souborů</h4>
+                  <p class="app-co">změní formát souboru</p>
+                  <div class="app-detail">
+                    <div class="wk-model" data-model="prevod" aria-hidden="true"><canvas></canvas></div>
+                    <div class="app-popis">
+                      <p class="wk-url">prevodnik.ondrejskovajsa.cz</p>
+                      <p class="wk-text">Převádí fotky HEIC na JPG, PDF na obrázky, video na MP3 a&nbsp;další formáty.<span class="app-vic"> Soubory se zpracují ve vašem zařízení a&nbsp;nikam se neodesílají.</span></p>
+                      <p class="wk-stack">JavaScript · pdf.js · WebAssembly</p>
+                      <a class="wk-go" href="https://prevodnik.ondrejskovajsa.cz/" aria-label="Otevřít Převodník souborů">Otevřít aplikaci</a>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="app" style="--c:56,189,248">
+                <div class="app-in">
+                  <h4>Paleta</h4>
+                  <p class="app-co">barvy z&nbsp;fotky</p>
+                  <div class="app-detail">
+                    <div class="wk-model" data-model="paleta" aria-hidden="true"><canvas></canvas></div>
+                    <div class="app-popis">
+                      <p class="wk-url">paleta.ondrejskovajsa.cz</p>
+                      <p class="wk-text">Z&nbsp;nahrané fotky vytvoří barevnou paletu pro web.<span class="app-vic"> Zkontroluje čitelnost textu a&nbsp;barvy vyexportuje do CSS.</span></p>
+                      <p class="wk-stack">JavaScript · Canvas API · OKLab</p>
+                      <a class="wk-go" href="https://paleta.ondrejskovajsa.cz/" aria-label="Otevřít Paleta">Otevřít aplikaci</a>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="app" style="--c:244,114,182">
+                <div class="app-in">
+                  <h4>Kostky</h4>
+                  <p class="app-co">hra pro 2–6 hráčů</p>
+                  <div class="app-detail">
+                    <div class="wk-model" data-model="kostky" aria-hidden="true"><canvas></canvas></div>
+                    <div class="app-popis">
+                      <p class="wk-url">kostky.ondrejskovajsa.cz</p>
+                      <p class="wk-text">Kostková hra Desítka pro dva až šest hráčů na jednom zařízení.<span class="app-vic"> Hod kostkami probíhá ve 3D s&nbsp;fyzikální simulací.</span></p>
+                      <p class="wk-stack">Three.js · cannon-es</p>
+                      <a class="wk-go" href="https://kostky.ondrejskovajsa.cz/" aria-label="Spustit hru Kostky">Spustit hru</a>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li class="app" style="--c:94,234,160">
+                <div class="app-in">
+                  <h4>Ořezávač</h4>
+                  <p class="app-co">odstraní pozadí fotky</p>
+                  <div class="app-detail">
+                    <div class="wk-model" data-model="orez" aria-hidden="true"><canvas></canvas></div>
+                    <div class="app-popis">
+                      <p class="wk-url">orezavac.ondrejskovajsa.cz</p>
+                      <p class="wk-text">Odstraní pozadí fotky a&nbsp;ořízne ji na potřebný rozměr.<span class="app-vic"> Pozadí rozpozná umělá inteligence přímo ve vašem prohlížeči, fotky se nikam neodesílají.</span></p>
+                      <p class="wk-stack">Transformers.js · WebGPU · Canvas API</p>
+                      <a class="wk-go" href="https://orezavac.ondrejskovajsa.cz/" aria-label="Otevřít Ořezávač">Otevřít aplikaci</a>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="work" id="modely" aria-labelledby="modely-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="modely-title">3D modely</h2>
+          <p>Interaktivní modely domu, auta a&nbsp;hodinek. U&nbsp;domu lze měnit počasí a&nbsp;denní dobu, auto a&nbsp;hodinky rozložit na jednotlivé díly.</p>
+        </div>
+        <div class="wk wk-galerie" style="--c:120,190,255">
             <div class="galerie" id="galerie" role="region" aria-label="3D modely">
+              <div class="gl-sceny" role="group" aria-label="Model">
+                <button type="button" data-scena="dum" aria-pressed="true">Dům</button>
+                <button type="button" data-scena="auto" aria-pressed="false">Auto</button>
+                <button type="button" data-scena="hodinky" aria-pressed="false">Hodinky</button>
+              </div>
               <div class="gl-okno" tabindex="0" role="group" aria-label="3D model, tažením nebo šipkami ho otočíte">
                 <img class="gl-plakat" src="assets/3d/dum.webp?v=3" alt="3D model domu v krajině za soumraku" width="1600" height="860" loading="lazy" decoding="async">
                 <p class="gl-stav" aria-hidden="true"></p>
-                <p class="gl-tip" aria-hidden="true">Tažením otočíte, na tečky klikněte</p>
+                <p class="gl-tip" aria-hidden="true">Táhněte a otáčejte, na tečky klikněte</p>
                 <button class="gl-cele" type="button" aria-label="Na celou obrazovku" title="Na celou obrazovku"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>
               </div>
               <div class="gl-lista">
-                <div class="gl-sceny" role="group" aria-label="Model">
-                  <button type="button" data-scena="dum" aria-pressed="true">Dům</button>
-                  <button type="button" data-scena="auto" aria-pressed="false">Auto</button>
-                  <button type="button" data-scena="hodinky" aria-pressed="false">Hodinky</button>
-                </div>
                 <div class="gl-ovladani"></div>
               </div>
             </div>
-          </li>
-
-          <li class="wk" style="--c:139,124,255">
-            <a class="wk-link" href="https://faktury.ondrejskovajsa.cz/">
-              <div class="wk-head" aria-hidden="true">
-                <span class="wk-num">03</span>
-                <div class="wk-model" data-model="faktura"><canvas></canvas></div>
-              </div>
-              <div class="wk-body">
-                <h3>Faktury</h3>
-                <p class="wk-url">faktury.ondrejskovajsa.cz</p>
-                <p class="wk-text">Vystavení faktury za minutu: QR platba, doplnění firmy z&nbsp;ARES podle IČO, plátce i&nbsp;neplátce DPH a&nbsp;tisk do PDF. Data zůstávají jen v&nbsp;prohlížeči.</p>
-                <p class="wk-stack">JavaScript · ARES API · QR Platba</p>
-                <span class="wk-go">Otevřít <i>→</i></span>
-              </div>
-            </a>
-          </li>
-
-          <li class="wk" style="--c:251,146,60">
-            <a class="wk-link" href="https://prevodnik.ondrejskovajsa.cz/">
-              <div class="wk-head" aria-hidden="true">
-                <span class="wk-num">04</span>
-                <div class="wk-model" data-model="prevod"><canvas></canvas></div>
-              </div>
-              <div class="wk-body">
-                <h3>Převodník souborů</h3>
-                <p class="wk-url">prevodnik.ondrejskovajsa.cz</p>
-                <p class="wk-text">Fotky z&nbsp;iPhonu (HEIC) na JPG, PDF na obrázky, obrázky do PDF, video na MP3 nebo CSV na JSON. Převádí přímo v&nbsp;prohlížeči, soubory se nikam neodesílají.</p>
-                <p class="wk-stack">JavaScript · pdf.js · WebAssembly</p>
-                <span class="wk-go">Otevřít <i>→</i></span>
-              </div>
-            </a>
-          </li>
-
-          <li class="wk" style="--c:56,189,248">
-            <a class="wk-link" href="https://paleta.ondrejskovajsa.cz/">
-              <div class="wk-head" aria-hidden="true">
-                <span class="wk-num">05</span>
-                <div class="wk-model" data-model="paleta"><canvas></canvas></div>
-              </div>
-              <div class="wk-body">
-                <h3>Paleta</h3>
-                <p class="wk-url">paleta.ondrejskovajsa.cz</p>
-                <p class="wk-text">Nahrajete fotku a&nbsp;dostanete z&nbsp;ní barevnou paletu pro web – s&nbsp;kontrolou kontrastu textu a&nbsp;exportem do CSS proměnných.</p>
-                <p class="wk-stack">JavaScript · Canvas API · OKLab</p>
-                <span class="wk-go">Otevřít <i>→</i></span>
-              </div>
-            </a>
-          </li>
-
-          <li class="wk" style="--c:244,114,182">
-            <a class="wk-link" href="https://kostky.ondrejskovajsa.cz/">
-              <div class="wk-head" aria-hidden="true">
-                <span class="wk-num">06</span>
-                <div class="wk-model" data-model="kostky"><canvas></canvas></div>
-              </div>
-              <div class="wk-body">
-                <h3>Kostky</h3>
-                <p class="wk-url">kostky.ondrejskovajsa.cz</p>
-                <p class="wk-text">Kostková hra Desítka pro dva až šest hráčů v&nbsp;prohlížeči. Hod kostkami ve 3D s&nbsp;fyzikou, telefon koluje mezi hráči.</p>
-                <p class="wk-stack">Three.js · cannon-es</p>
-                <span class="wk-go">Otevřít <i>→</i></span>
-              </div>
-            </a>
-          </li>
-
-          <li class="wk" style="--c:94,234,160">
-            <a class="wk-link" href="https://orezavac.ondrejskovajsa.cz/">
-              <div class="wk-head" aria-hidden="true">
-                <span class="wk-num">07</span>
-                <div class="wk-model" data-model="orez"><canvas></canvas></div>
-              </div>
-              <div class="wk-body">
-                <h3>Ořezávač</h3>
-                <p class="wk-url">orezavac.ondrejskovajsa.cz</p>
-                <p class="wk-text">Odstraní pozadí z&nbsp;fotky jedním kliknutím a&nbsp;ořízne ji na přesné rozměry pro web a&nbsp;sociální sítě. Pozadí pozná umělá inteligence přímo v&nbsp;prohlížeči, fotky se nikam neposílají.</p>
-                <p class="wk-stack">Transformers.js · WebGPU · Canvas API</p>
-                <span class="wk-go">Otevřít <i>→</i></span>
-              </div>
-            </a>
-          </li>
-        </ol>
-        <p class="work-pata">Aplikace a weby, na kterých jsem pracoval. Kód postupně přidávám na <a href="https://github.com/ondrejskovajsa" target="_blank" rel="noopener">GitHub</a>.</p>
+        </div>
       </div>
     </section>
+    </div>
 
     <section class="about" id="o-mne" aria-labelledby="o-mne-title">
       <div class="wrap about-in">
         <h2 id="o-mne-title">O mně</h2>
         <div class="about-text">
-          <p class="about-lead">Jsem z&nbsp;Brna a&nbsp;programuju už šestým rokem. Baví mě, když z&nbsp;nápadu vznikne věc, kterou si člověk může rovnou vyzkoušet.</p>
-          <p>Nejvíc mě chytají nástroje, které šetří práci – aplikace, co za vás udělají nudnou část, a&nbsp;weby, ze kterých si zákazník opravdu něco objedná. Rád si hraju s&nbsp;3D na webu, s&nbsp;animacemi a&nbsp;s&nbsp;tím, jak využít AI tak, aby výsledek nevypadal jako od AI.</p>
-          <p>Kód teď začínám dávat veřejně na GitHub. Když vás některý projekt zaujme nebo potřebujete web či aplikaci, napište mi.</p>
+          <p class="about-lead">Jsem z&nbsp;Brna a&nbsp;programuji šestým rokem. Zaměřuji se na weby, aplikace a&nbsp;interaktivní 3D.</p>
+          <p>Nejvíc mě baví 3D na webu, animace a&nbsp;nástroje, které šetří čas při běžné práci. Při vývoji využívám i&nbsp;AI, výsledek si ale vždy kontroluji sám.</p>
+          <p>Kód svých projektů postupně zveřejňuji na GitHubu. Pokud potřebujete web, aplikaci nebo 3D model, napište&nbsp;mi.</p>
         </div>
         <dl class="stack">
           <div><dt>Web</dt><dd><ul class="tech">
@@ -374,23 +375,23 @@
 
     <section class="postup" id="postup" aria-labelledby="postup-title">
       <div class="wrap postup-in">
-        <h2 id="postup-title">Jak to probíhá</h2>
+        <h2 id="postup-title">Jak probíhá spolupráce</h2>
         <ol class="kroky">
           <li>
             <h3>Napíšete nebo zavoláte</h3>
-            <p>Stačí pár vět: co děláte a&nbsp;co má web umět.</p>
+            <p>Stručně popíšete, co potřebujete.</p>
           </li>
           <li>
             <h3>Do dvou dnů pošlu návrh</h3>
-            <p>Uvidíte, jak by web mohl vypadat. Cenu a&nbsp;termín znáte dřív, než začnu.</p>
+            <p>Dostanete návrh řešení, cenu a&nbsp;termín dokončení.</p>
           </li>
           <li>
-            <h3>Web vzniká před vámi</h3>
-            <p>Dostanete odkaz na rozpracovanou verzi a&nbsp;řeknete, co změnit.</p>
+            <h3>Průběžně sledujete vývoj</h3>
+            <p>Pošlu vám odkaz na rozpracovanou verzi a&nbsp;zapracuji vaše připomínky.</p>
           </li>
           <li>
-            <h3>Obvykle do tří týdnů je hotovo</h3>
-            <p>Web spustím a&nbsp;ukážu vám, jak se o&nbsp;něj starat.</p>
+            <h3>Spuštění a&nbsp;předání</h3>
+            <p>Vše spustím a&nbsp;vysvětlím, jak se s&nbsp;tím pracuje. Web bývá hotový do tří týdnů.</p>
           </li>
         </ol>
       </div>
@@ -399,7 +400,7 @@
     <section class="contact" id="kontakt" aria-labelledby="kontakt-title">
       <div class="wrap">
         <h2 id="kontakt-title">Kontakt</h2>
-        <p class="contact-lead">Máte nápad, projekt nebo jen otázku? Ozvěte se.</p>
+        <p class="contact-lead">Napište mi nebo zavolejte, rád odpovím i&nbsp;na nezávazný dotaz.</p>
         <div class="mail-row">
           <a class="mail" href="mailto:ondra@ondrejskovajsa.cz">ondra@ondrejskovajsa.cz</a>
           <button class="copy" type="button" data-copy="ondra@ondrejskovajsa.cz">
@@ -432,11 +433,11 @@
 
   <script src="js/zvuk.js?v=15" defer></script>
   <script src="js/intro.js?v=14" defer></script>
-  <script src="js/main.js?v=13" defer></script>
+  <script src="js/main.js?v=16" defer></script>
   <script src="js/brana3d.js?v=4" type="module"></script>
   <script src="js/logo3d.js?v=8" type="module"></script>
-  <script src="js/modely.js?v=24" type="module"></script>
-  <script src="js/galerie/galerie.js?v=15" type="module"></script>
+  <script src="js/modely.js?v=28" type="module"></script>
+  <script src="js/galerie/galerie.js?v=17" type="module"></script>
   <script type="module">
   // 3D klávesy mechanické klávesnice. Reagují na myš (najetí, kliknutí) i na skutečné psaní.
   import * as THREE from "three";

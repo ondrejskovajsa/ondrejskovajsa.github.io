@@ -12,7 +12,7 @@ if (box) {
 }
 
 const SCENY = {
-  dum: () => import("./dum.js?v=15"),
+  dum: () => import("./dum.js?v=16"),
   auto: () => import("./auto.js?v=6"),
   hodinky: () => import("./hodinky.js?v=3"),
 };
@@ -238,6 +238,7 @@ async function start() {
 
   // ---------- ovládání ----------
   const el = (tag, o = {}, ...deti) => { const n = Object.assign(document.createElement(tag), o); n.append(...deti); return n; };
+  const popisek = (t) => { const n = el("span", { className: "gl-popis", textContent: t }); n.setAttribute("aria-hidden", "true"); return n; };
   function postavOvladani(s) {
     panel.replaceChildren();
     for (const o of s.ovladani) {
@@ -251,7 +252,7 @@ async function start() {
           b.addEventListener("click", () => { o.nastav(id); tl.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); probud(); });
           return b;
         });
-        g.append(...tl); panel.append(g);
+        g.append(...tl); panel.append(el("div", { className: "gl-skupina" }, popisek(o.popis), g));
       } else if (o.typ === "prepinac") {
         const b = el("button", { type: "button", className: "gl-prep", textContent: o.popis });
         const pis = () => b.setAttribute("aria-pressed", String(!!o.ted()));
@@ -265,7 +266,7 @@ async function start() {
         inp.addEventListener("input", () => { o.nastav(+inp.value); pis(); probud(); });
         o.obnov = () => { inp.value = o.ted(); pis(); }; o.obnov();
         const l = el("label", { className: "gl-tah" });
-        l.append(out ?? el("span", { textContent: o.popis }), inp); panel.append(l);
+        l.append(popisek(o.popis), ...(out ? [out] : []), inp); panel.append(l);
       }
     }
   }
@@ -299,7 +300,7 @@ async function start() {
     Object.assign(K, { let: null, az: k.start[0], el: k.start[1], vaz: 0, vel: 0, klid: 2.5, smer: 1, dc: p.d ?? k.d, zoom: 1 });
     K.cil.set(...(p.cil ?? k.cil));
     s.camera.aspect = w / h; s.camera.updateProjectionMatrix();
-    postavOvladani(s); postavBody(s); s.kvalita?.(Q.u / 4); renderer.shadowMap.needsUpdate = true;
+    postavOvladani(s); postavBody(s); box.querySelector(".gl-tip").textContent = s.body?.length ? "Táhněte a otáčejte, na tečky klikněte" : "Táhněte a otáčejte"; s.kvalita?.(Q.u / 4); renderer.shadowMap.needsUpdate = true;
     kamera(.016); s.update(.016, cas); kresli(); umistiBody();
     okno.classList.add("is-3d"); okno.classList.remove("is-meni");
     Q.zmena = performance.now() + 800; probud();

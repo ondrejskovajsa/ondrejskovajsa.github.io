@@ -396,11 +396,18 @@ function faktura() {
   root.add(stamp);
   root.add(softShadow(3.4, -0.04));
 
-  let phase = 0, was = 0;
+  let phase = 0, was = 0, ceka = 0, hotovo = false;
   return {
-    root, cam: [0, 4.0, 4.3],
-    update(t, dt, act) {
-      if (act > 0.5 && was <= 0.5 && phase === 0) phase = 0.0001; // spustit razítkování
+    root, cam: [0, 4.6, 4.95],
+    // přepnutí na jinou aplikaci: příště začít zase s čistým papírem
+    reset() { phase = ceka = markMat.opacity = 0; hotovo = false; },
+    update(t, dt, act, ukaz) {
+      // vteřinu po zobrazení faktury se sama orazítkuje; další najetí myší to zopakuje
+      if (ukaz) {
+        ceka += dt;
+        if (!hotovo && ceka >= 1) { hotovo = true; if (reduceMotion) markMat.opacity = 1; else phase = 0.0001; }
+      } else { ceka = 0; hotovo = false; }
+      if (hotovo && act > 0.5 && was <= 0.5 && phase === 0) phase = 0.0001;
       was = act;
       const idleY = 0.85 + Math.sin(t * 1.6) * 0.05;
       let y = idleY;
@@ -413,7 +420,7 @@ function faktura() {
         if (p >= 0.35) markMat.opacity = 1;
         if (p >= 1) phase = 0;
       }
-      if (act < 0.05 && phase === 0) markMat.opacity = damp(markMat.opacity, 0, 3, dt);
+      if (!ukaz && phase === 0) markMat.opacity = damp(markMat.opacity, 0, 3, dt);
       stamp.position.set(-0.12, y, -0.02);
       const pressing = phase > 0.33 && phase < 0.52;
       pad.scale.y = pressing ? 0.8 : 1;
@@ -1088,7 +1095,11 @@ function weby({ rotY = -0.52 } = {}) {
     if (!dir || reduceMotion) { cur = idx; paint(); off = 0; p = 1; return; }
     if (p < 1 && to === -1) rotate();   // rozjetá animace: doběhnout hned
     cur = idx;
-    if (dir > 0) { from = 0; to = -1; }
+    if (dir > 0) {
+      from = 0; to = -1;
+      // skok v seznamu přes několik webů: okna vzadu dostanou ty správné
+      if (wins[1].idx !== wrap(cur)) [1, 2, 3].forEach((k) => setSite(wins[k], cur + k - 1));
+    }
     else { wins.unshift(wins.pop()); setSite(wins[0], cur); from = -1; to = 0; }
     off = from; p = 0;
   });
@@ -1169,8 +1180,8 @@ async function init() {
   try { await document.fonts.load('600 64px "Geist Mono"'); } catch {}
 
   const views = boxes.map((box) => {
-    const item = box.closest(".wk");
-    const link = box.closest(".wk-link");
+    const item = box.closest(".app");
+    const link = item; // myš nad celou aplikací
     const color = new THREE.Color(`rgb(${getComputedStyle(item).getPropertyValue("--c").trim()})`);
     const scene = new THREE.Scene();
     scene.environment = env;
@@ -1194,11 +1205,11 @@ async function init() {
       link.addEventListener("pointerleave", () => { v.hover = false; v.tx = v.ty = 0; });
       link.addEventListener("pointermove", (e) => {
         const r = box.getBoundingClientRect();
-        v.ty = THREE.MathUtils.clamp((e.clientX - (r.left + r.width / 2)) / r.width, -1.5, 1.5) * 0.35;
+        v.ty = THREE.MathUtils.clamp((e.clientX - (r.left + r.width / 2)) / r.width, -0.6, 0.6) * 0.35; // víc ne: model by přečníval z plátna
         v.tx = THREE.MathUtils.clamp((e.clientY - (r.top + r.height / 2)) / r.height, -1.5, 1.5) * 0.2;
       });
-      link.addEventListener("focus", () => (v.hover = true));
-      link.addEventListener("blur", () => (v.hover = false));
+      link.addEventListener("focusin", () => (v.hover = true));
+      link.addEventListener("focusout", () => (v.hover = false));
     }
     return v;
   });
@@ -1250,6 +1261,8 @@ async function init() {
     }
   }
 
+  // široká obrazovka s myší: modely leží přes sebe, kreslí se jen vybraný (css/style.css, .app-detail)
+  const prekryv = window.matchMedia("(min-width: 981px) and (hover: hover)");
   let running = false;
   const clock = new THREE.Clock();
   let posl = 0;
@@ -1261,9 +1274,11 @@ async function init() {
     for (const v of views) {
       if (!v.visible) continue;
       any = true;
+      const vybrany = !prekryv.matches || v.item.classList.contains("on");
+      if (!vybrany) { v.m.reset?.(); continue; }
       v.t += reduceMotion ? 0 : dt;
       v.act = damp(v.act, v.hover ? 1 : 0, 5, dt);
-      v.m.update(v.t, dt, v.act);
+      v.m.update(v.t, dt, v.act, touch ? v.hover : v.videno);
       v.rx = damp(v.rx, v.tx, 5, dt);
       v.ry = damp(v.ry, v.ty, 5, dt);
       v.tiltG.rotation.set(v.rx, v.ry, 0);
@@ -1278,9 +1293,15 @@ async function init() {
     es.forEach((e) => { views.find((v) => v.box === e.target).visible = e.isIntersecting; });
     start();
   }, { rootMargin: "120px" });
+  // první skutečné zobrazení (ne jen blízko obrazovky): spouští razítko u Faktur
+  const poprve = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    views.find((v) => v.box === e.target).videno = true;
+    poprve.unobserve(e.target);
+  }), { threshold: 0.6 });
   // shadery se zkompilují na pozadí (stránka mezitím nezamrzne), pak se teprve kreslí
   Promise.all(views.map((v) => renderer.compileAsync(v.scene, v.camera))).catch(() => {}).then(() => {
-    views.forEach((v) => io.observe(v.box));
+    views.forEach((v) => { io.observe(v.box); poprve.observe(v.box); });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
     // první snímek všech (i neviditelných), ať při rychlém posunu nebliká prázdné místo
     views.forEach((v) => v.m.update(v.t, 0, 0));
@@ -1290,7 +1311,7 @@ async function init() {
   });
 }
 
-// ---------- velký štos oken v přepínači webů (sekce Práce, položka 01) ----------
+// ---------- velký štos oken v přepínači webů (sekce Práce, Weby pro firmy) ----------
 // Vlastní renderer: plátno má jiný tvar než malé čtvercové modely. Když WebGL nejde, zůstanou ploché náhledy.
 function initVelky(stage) {
   let r;

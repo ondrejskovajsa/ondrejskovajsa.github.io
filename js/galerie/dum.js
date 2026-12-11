@@ -727,11 +727,11 @@ export async function postav({ renderer, reduceMotion, mobil, hlaska, doleti }) 
   const S = { hod: 20.2, poc: "jasno", bezi: false, pohled: "predek" }, A = { ...POCASI.jasno }, T = { z: C("#000"), o: C("#000"), s: C("#000"), si: 0, mi: 0, e: 1 };
   let blesk = 0, dalsi = 2, bleskT = 1;
   const sunD = new THREE.Vector3(), seda = C("#000");
-  const cas = { typ: "tah", cas: true, popis: "Denní doba", min: 0, max: 24, krok: .1, ted: () => S.hod, nastav: (v) => { S.hod = v; }, text: (h) => { const m = Math.round((h % 24) * 60); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, "0")}`; } };
+  const cas = { typ: "tah", cas: true, popis: "Čas", min: 0, max: 24, krok: .1, ted: () => S.hod, nastav: (v) => { S.hod = v; }, text: (h) => { const m = Math.round((h % 24) * 60); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, "0")}`; } };
   const ovladani = [
     { typ: "vyber", popis: "Počasí", volby: [["jasno", "Jasno"], ["dest", "Déšť"], ["bourka", "Bouřka"], ["snih", "Sníh"], ["mlha", "Mlha"]], ted: () => S.poc, nastav: (v) => { S.poc = v; dalsi = 1.2; } },
     cas,
-    { typ: "prepinac", popis: "Celý den", ted: () => S.bezi, nastav: (v) => { S.bezi = v; } },
+    { typ: "prepinac", popis: "Přehrát celý den", ted: () => S.bezi, nastav: (v) => { S.bezi = v; } },
     { typ: "vyber", popis: "Pohled", volby: [["predek", "Zepředu"], ["zahrada", "Zahrada"], ["jezirko", "Jezírko"], ["obyvak", "Obývák"], ["loznice", "Ložnice"], ["pudorys", "Půdorys"]], ted: () => S.pohled, nastav: (v) => letNa(v) },
   ];
   // ---------- pohledy ----------
