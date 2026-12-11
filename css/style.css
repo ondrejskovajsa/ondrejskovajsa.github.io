@@ -625,7 +625,7 @@ h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
   .nav a:not(.nav-gh) { display: none; }
   .logo-name { display: none; }
   .rozcestnik { grid-template-columns: 1fr; }
-  .rozcestnik a { grid-template-columns: 1fr auto; align-items: baseline; padding: 13px 0; }
+  .rozcestnik a { gap: 2px; padding: 13px 0; }
   .keys { aspect-ratio: 1.3 / 1; margin-top: 8px; }
   .keys-hint { bottom: -4px; }
   .keys-sound { top: 0; right: 0; }

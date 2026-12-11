@@ -706,7 +706,7 @@ export async function postav({ renderer, reduceMotion, mobil, hlaska, doleti }) 
 
   // auto před garáží (dojede později, ať dům naskočí hned)
   let autoM = null, autoG = null, stinKlic = ""; const autoSv = [], autoKola = [];
-  if (!mobil) nactiModel("auto_maly.glb?v=6").then((a) => {
+  nactiModel("auto_maly.glb?v=6").then((a) => {
     const V = materialyAuta(undefined), zvl = { sklo: 1, svetlo_sklo: 1, svetlo: 1, led: 1, svetlo_z: 1, oranz: 1, displej: 1 };
     V.lak.color.set("#8f3325"); V.lak.roughness = V.lak2.roughness = .24;
     const g = new THREE.Group(), tabA = (n) => (zvl[n] ? null : V[n]);
@@ -741,8 +741,8 @@ export async function postav({ renderer, reduceMotion, mobil, hlaska, doleti }) 
     jezirko: { d: 8.2, cil: [-2.5, .05, -10.75], az: -2.75, el: .4, meze: [-3.6, -1.95], mezeEl: [.2, .95] },
     pudorys: { d: 20.5, cil: [1.6, .4, .1], az: -.78, el: .94 }, // bez střechy
   };
-  const kamera = { start: [-.56, .085], el: [.02, .85], az: null, d: 26.5, cil: [1.9, 3.35, .6], sama: .045, uzky: .62 };
-  function nastavMeze(jm) { const p = POHLEDY[jm]; if (jm === "pudorys" && S.pohled !== jm) poh.d_loznice.c = poh.d_pracovna.c = 1; S.pohled = jm; kamera.az = p.meze ?? null; kamera.el = p.meze ? p.mezeEl ?? [.02, .5] : jm === "pudorys" ? [.4, 1.35] : [.02, .85]; poh.strecha.c = jm === "pudorys" ? 1 : 0; kamera.sama = p.meze ? 0 : .045; kamera.uzky = p.meze ? .9 : .62; }
+  const kamera = { start: [-.56, .085], el: [.02, .85], az: null, d: 26.5, cil: [1.9, 3.35, .6], sama: .045, uzky: .7 };
+  function nastavMeze(jm) { const p = POHLEDY[jm]; if (jm === "pudorys" && S.pohled !== jm) poh.d_loznice.c = poh.d_pracovna.c = 1; S.pohled = jm; kamera.az = p.meze ?? null; kamera.el = p.meze ? p.mezeEl ?? [.02, .5] : jm === "pudorys" ? [.4, 1.35] : [.02, .85]; poh.strecha.c = jm === "pudorys" ? 1 : 0; kamera.sama = p.meze ? 0 : .045; kamera.uzky = p.meze ? .9 : .7; }
   function letNa(jm) { nastavMeze(jm); doleti(POHLEDY[jm].az, POHLEDY[jm].el); }
 
   // ---------- klikací místa ----------
