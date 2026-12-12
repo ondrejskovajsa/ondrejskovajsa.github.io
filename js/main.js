@@ -4,6 +4,8 @@ document.documentElement.classList.add("js");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 document.getElementById("year").textContent = new Date().getFullYear();
+// odkazy na projekty nesou ?lang=en podle jazyka (js/jazyk.js); návrat z projektu je porovnává bez něj
+function bezJazyka(h) { return h.replace(/[?&]lang=(cs|en)$/, ""); }
 
 // Hlavička dostane linku, jakmile se stránka posune
 const header = document.querySelector(".top");
@@ -207,7 +209,7 @@ if (zvuk && sndBtn) {
     }));
     // po návratu z některého webu ukázat právě ten
     const back = window.navrat?.pos?.href;
-    const from = back ? slides.findIndex((s) => s.querySelector("a").href === back) : -1;
+    const from = back ? slides.findIndex((s) => bezJazyka(s.querySelector("a").href) === back) : -1;
     if (from > 0) show(from, 0, false);
   }
 }
@@ -225,7 +227,7 @@ if (zvuk && sndBtn) {
       x.querySelector(".app-nazev")?.setAttribute("aria-pressed", x === app);
     }
   };
-  const start = apps.find((x) => x.querySelector("a").href === window.navrat?.pos?.href) || apps[0];
+  const start = apps.find((x) => bezJazyka(x.querySelector("a").href) === window.navrat?.pos?.href) || apps[0];
   for (const app of apps) {
     // krátká prodleva: šikmá cesta myši k popisu vpravo cestou nepřepne jinou aplikaci
     app.addEventListener("pointerenter", () => { if (!siroke.matches) return; clearTimeout(ceka); ceka = setTimeout(vyber, 90, app); });
@@ -255,7 +257,7 @@ document.addEventListener("click", (e) => {
   if (!a) return;
   let u; try { u = new URL(a.href, location.href); } catch { return; }
   if (!isProject(u)) return;
-  try { sessionStorage.setItem("navrat", JSON.stringify({ href: a.href, top: a.getBoundingClientRect().top, y: scrollY, t: Date.now() })); } catch {}
+  try { sessionStorage.setItem("navrat", JSON.stringify({ href: bezJazyka(a.href), top: a.getBoundingClientRect().top, y: scrollY, t: Date.now() })); } catch {}
 });
 // Po návratu (bez úvodu, viz <head>) posunout stránku zpět; dokud se nenačte písmo a obrázky, pozice se ještě doladí,
 // ale jen pokud mezitím člověk sám neposunul.
@@ -265,7 +267,7 @@ if (window.navrat?.pos) {
   for (const t of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(t, () => (touched = true), { once: true, passive: true });
   const restore = () => {
     if (touched) return;
-    const el = [...document.querySelectorAll("a[href]")].find((a) => a.href === p.href);
+    const el = [...document.querySelectorAll("a[href]")].find((a) => bezJazyka(a.href) === p.href);
     const y = el ? el.getBoundingClientRect().top + scrollY - p.top : p.y;
     scrollTo({ top: Math.max(0, y), behavior: "instant" });
   };
